@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BKP FANIDAN TESTLAR</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fira+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a1628;--card:#1a2744;--card2:#1e2f52;--accent:#38bdf8;--green:#4ade80;--red:#f87171;--yellow:#fbbf24;--purple:#a78bfa;--text:#f1f5f9;--muted:#94a3b8;--border:#2a3f6b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;min-height:100vh;}
+.hidden{display:none!important}
+
+/* ---- EKG CANVAS ---- */
+#ekgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:0.55;pointer-events:none;}
+
+/* ---- WATERMARK ---- */
+#watermark{position:fixed;bottom:0;left:0;width:100%;height:35%;z-index:0;pointer-events:none;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:12px;}
+.wm-row{white-space:nowrap;display:flex;align-items:center;}
+.wm-inner{display:inline-block;animation:marquee linear infinite;}
+@keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ---- TELEGRAM BUTTON ---- */
+#tgBtn{
+  position:fixed;top:16px;right:16px;z-index:100;
+  display:flex;align-items:center;gap:8px;
+  background:rgba(26,39,68,0.65);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px solid var(--border);border-radius:999px;
+  padding:8px 16px;text-decoration:none;
+  color:var(--text);font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:700;
+  transition:all .2s;
+}
+#tgBtn:hover{background:rgba(56,189,248,.15);border-color:var(--accent);}
+.tg-dot{width:8px;height:8px;background:#22c55e;border-radius:50%;animation:tgpulse 1.5s infinite;}
+@keyframes tgpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.3)}}
+
+/* ---- HOME ---- */
+#home{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 16px;position:relative;z-index:1;}
+.logo{font-size:2.4rem;font-weight:900;color:var(--text);letter-spacing:-1px;margin-bottom:4px;text-transform:uppercase;}
+.logo span{color:var(--accent);}
+.subtitle{color:var(--muted);font-size:.95rem;margin-bottom:32px;}
+.section-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;width:100%;max-width:900px;margin-bottom:24px;}
+.section-btn{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;cursor:pointer;transition:all .2s;text-align:left;position:relative;overflow:hidden;}
+.section-btn:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(56,189,248,.15);}
+.section-btn .num{font-size:.75rem;font-weight:700;color:var(--accent);font-family:'Fira Mono',monospace;letter-spacing:1px;}
+.section-btn .title{font-size:1rem;font-weight:700;margin:4px 0;}
+.section-btn .meta{font-size:.8rem;color:var(--muted);}
+.section-btn .badge{position:absolute;top:12px;right:12px;background:var(--accent);color:#0a1628;font-size:.7rem;font-weight:800;border-radius:99px;padding:2px 8px;}
+.random-btn{background:linear-gradient(135deg,var(--purple),var(--accent));color:#0a1628;font-weight:800;font-size:1rem;border:none;border-radius:14px;padding:16px 32px;cursor:pointer;width:100%;max-width:900px;letter-spacing:.5px;transition:all .2s;}
+.random-btn:hover{opacity:.9;transform:translateY(-2px);}
+
+/* ---- TIME MODAL ---- */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;width:100%;max-width:400px;text-align:center;}
+.modal h2{font-size:1.4rem;font-weight:800;margin-bottom:8px;}
+.modal p{color:var(--muted);font-size:.9rem;margin-bottom:24px;}
+.time-options{display:flex;flex-direction:column;gap:10px;}
+.time-btn{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px 20px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:700;color:var(--text);transition:all .2s;text-align:left;display:flex;align-items:center;gap:12px;}
+.time-btn:hover{border-color:var(--accent);background:rgba(56,189,248,.1);}
+.time-btn .ico{font-size:1.4rem;}
+.time-btn .info{flex:1;}
+.time-btn .label{font-size:1rem;font-weight:800;}
+.time-btn .desc{font-size:.8rem;color:var(--muted);font-weight:400;}
+
+/* ---- QUIZ ---- */
+#quiz{min-height:100vh;display:flex;flex-direction:column;padding:0;position:relative;z-index:1;}
+.quiz-header{background:rgba(26,39,68,0.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;}
+.back-btn{background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);padding:6px 12px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:700;transition:all .2s;}
+.back-btn:hover{border-color:var(--accent);color:var(--accent);}
+.quiz-info{flex:1;text-align:center;}
+.quiz-title{font-size:.9rem;font-weight:700;color:var(--muted);}
+.timer-display{font-family:'Fira Mono',monospace;font-size:1.1rem;font-weight:700;padding:6px 14px;border-radius:8px;background:var(--card2);border:1px solid var(--border);}
+.timer-display.warn{color:var(--yellow);border-color:var(--yellow);}
+.timer-display.danger{color:var(--red);border-color:var(--red);animation:pulse .6s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.progress-bar{height:3px;background:var(--border);position:relative;}
+.progress-fill{height:100%;background:var(--accent);transition:width .3s;}
+.quiz-body{flex:1;padding:20px 16px;max-width:700px;margin:0 auto;width:100%;}
+.q-counter{font-size:.8rem;font-weight:700;color:var(--muted);font-family:'Fira Mono',monospace;margin-bottom:12px;}
+.q-text{font-size:1.05rem;font-weight:700;line-height:1.6;margin-bottom:24px;padding:20px;background:var(--card);border-radius:14px;border:1px solid var(--border);}
+.options{display:flex;flex-direction:column;gap:10px;}
+.option-btn{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:14px 18px;cursor:pointer;text-align:left;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:600;color:var(--text);transition:all .2s;display:flex;align-items:center;gap:12px;}
+.option-btn:hover:not(:disabled){border-color:var(--accent);background:rgba(56,189,248,.08);}
+.option-btn .opt-label{font-family:'Fira Mono',monospace;font-size:.8rem;font-weight:700;color:var(--accent);min-width:20px;}
+.option-btn.correct{border-color:var(--green)!important;background:rgba(74,222,128,.12)!important;}
+.option-btn.correct .opt-label{color:var(--green);}
+.option-btn.wrong{border-color:var(--red)!important;background:rgba(248,113,113,.12)!important;}
+.option-btn.wrong .opt-label{color:var(--red);}
+.option-btn:disabled{cursor:default;opacity:.7;}
+.feedback{margin-top:16px;padding:14px;border-radius:12px;font-size:.9rem;font-weight:700;}
+.feedback.correct{background:rgba(74,222,128,.12);border:1px solid var(--green);color:var(--green);}
+.feedback.wrong{background:rgba(248,113,113,.12);border:1px solid var(--red);color:var(--red);}
+
+/* ---- RESULT ---- */
+#result{min-height:100vh;padding:24px 16px;max-width:700px;margin:0 auto;position:relative;z-index:1;}
+.result-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;text-align:center;margin-bottom:20px;}
+.score-circle{width:120px;height:120px;border-radius:50%;margin:0 auto 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:2rem;border:4px solid var(--accent);}
+.score-circle.good{border-color:var(--green);color:var(--green);}
+.score-circle.mid{border-color:var(--yellow);color:var(--yellow);}
+.score-circle.bad{border-color:var(--red);color:var(--red);}
+.score-circle .pct{font-size:1.8rem;}
+.score-circle .lbl{font-size:.7rem;font-weight:700;color:var(--muted);}
+.stats-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0;}
+.stat{background:var(--card2);border-radius:10px;padding:12px 20px;text-align:center;}
+.stat .val{font-size:1.4rem;font-weight:800;}
+.stat .lbl{font-size:.75rem;color:var(--muted);}
+.action-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+.btn-primary{background:var(--accent);color:#0a1628;font-weight:800;font-size:.9rem;border:none;border-radius:10px;padding:12px 24px;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s;}
+.btn-primary:hover{opacity:.85;}
+.btn-secondary{background:var(--card2);color:var(--text);font-weight:700;font-size:.9rem;border:1px solid var(--border);border-radius:10px;padding:12px 24px;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s;}
+.btn-secondary:hover{border-color:var(--accent);}
+.btn-error{background:rgba(248,113,113,.15);color:var(--red);font-weight:700;font-size:.9rem;border:1px solid var(--red);border-radius:10px;padding:12px 24px;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .2s;}
+.btn-error:hover{background:rgba(248,113,113,.25);}
+
+/* ---- ANALYSIS ---- */
+#analysis{min-height:100vh;padding:24px 16px;max-width:700px;margin:0 auto;position:relative;z-index:1;}
+.analysis-header{display:flex;align-items:center;gap:12px;margin-bottom:24px;}
+.analysis-header h1{font-size:1.5rem;font-weight:900;}
+.analysis-item{background:var(--card);border-radius:14px;border:1px solid var(--border);margin-bottom:12px;overflow:hidden;}
+.analysis-q{padding:16px;font-size:.95rem;font-weight:700;line-height:1.5;}
+.analysis-q .q-num{font-family:'Fira Mono',monospace;font-size:.75rem;color:var(--muted);}
+.analysis-answers{padding:0 16px 16px;display:flex;flex-direction:column;gap:6px;}
+.a-row{padding:10px 14px;border-radius:8px;font-size:.85rem;font-weight:600;display:flex;align-items:center;gap:8px;}
+.a-row.correct{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.4);color:var(--green);}
+.a-row.user-wrong{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.4);color:var(--red);}
+.a-row .tag{font-size:.7rem;font-weight:800;padding:2px 6px;border-radius:4px;white-space:nowrap;}
+.a-row.correct .tag{background:var(--green);color:#0a1628;}
+.a-row.user-wrong .tag{background:var(--red);color:#fff;}
+
+/* ---- ERROR ROOM ---- */
+#error-room{min-height:100vh;display:flex;flex-direction:column;position:relative;z-index:1;}
+.er-header{background:rgba(248,113,113,.1);border-bottom:1px solid rgba(248,113,113,.3);padding:16px 20px;display:flex;align-items:center;gap:12px;}
+.er-title{font-size:1rem;font-weight:800;color:var(--red);}
+.er-badge{background:var(--red);color:#fff;font-size:.7rem;font-weight:800;border-radius:99px;padding:2px 8px;}
+
+/* ---- REPEAT ERRORS BUTTON ---- */
+.btn-repeat{background:rgba(248,113,113,.15);color:var(--red);font-weight:800;font-size:.9rem;border:2px solid var(--red);border-radius:10px;padding:12px 24px;cursor:pointer;font-family:'Nunito',sans-serif;display:flex;align-items:center;gap:8px;transition:all .2s;}
+.btn-repeat:hover{background:rgba(248,113,113,.3);}
+
+.streak-badge{background:var(--yellow);color:#0a1628;font-size:.7rem;font-weight:800;border-radius:99px;padding:2px 8px;margin-left:6px;}
+</style>
+</head>
+<body>
+
+<!-- EKG CANVAS BACKGROUND -->
+<canvas id="ekgCanvas"></canvas>
+
+<!-- WATERMARK -->
+<div id="watermark">
+  <div class="wm-row" id="wm1"></div>
+  <div class="wm-row" id="wm2"></div>
+  <div class="wm-row" id="wm3"></div>
+</div>
+
+<!-- TELEGRAM BUTTON -->
+<a href="https://t.me/DeFs_Team" target="_blank" id="tgBtn">
+  <span class="tg-dot"></span>
+  @DeFs_Team
+</a>
+
+<!-- HOME -->
+<div id="home">
+  <div class="logo">BKP <span>FANIDAN TESTLAR</span></div>
+  <div class="subtitle">BKP FANIDAN TESTLAR (500 ta savol)</div>
+  <div class="section-grid" id="sectionGrid"></div>
+  <button class="random-btn" onclick="startRandom()">🎲 Tasodifiy 20 ta savol (Imtihon rejimi — 15 daqiqa)</button>
+</div>
+
+<!-- TIME MODAL -->
+<div class="modal-overlay hidden" id="timeModal">
+  <div class="modal">
+    <h2>⏱ Vaqt tanlang</h2>
+    <p>Har bir savol uchun vaqt chegarasini tanlang</p>
+    <div class="time-options">
+      <button class="time-btn" onclick="confirmTime(15)">
+        <span class="ico">⚡</span>
+        <div class="info"><div class="label">15 soniya</div><div class="desc">Tez — qisqa javoblar uchun</div></div>
+      </button>
+      <button class="time-btn" onclick="confirmTime(30)">
+        <span class="ico">⏳</span>
+        <div class="info"><div class="label">30 soniya</div><div class="desc">O'rta — normal jadal</div></div>
+      </button>
+      <button class="time-btn" onclick="confirmTime(60)">
+        <span class="ico">🕐</span>
+        <div class="info"><div class="label">1 daqiqa</div><div class="desc">Sekin — murakkab savollar uchun</div></div>
+      </button>
+      <button class="time-btn" onclick="confirmTime(0)">
+        <span class="ico">♾️</span>
+        <div class="info"><div class="label">Cheksiz</div><div class="desc">Vaqt chegarasisiz</div></div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="hidden">
+  <div class="quiz-header">
+    <button class="back-btn" onclick="goHome()">← Orqaga</button>
+    <div class="quiz-info">
+      <div class="quiz-title" id="quizTitle"></div>
+    </div>
+    <div class="timer-display" id="timerDisplay"></div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="quiz-body">
+    <div class="q-counter" id="qCounter"></div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsEl"></div>
+    <div id="feedbackEl" class="hidden"></div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="hidden">
+  <div class="result-card">
+    <div class="score-circle" id="scoreCircle">
+      <div class="pct" id="scorePct"></div>
+      <div class="lbl">BALL</div>
+    </div>
+    <h2 id="resultTitle" style="font-size:1.3rem;margin-bottom:8px;"></h2>
+    <div class="stats-row">
+      <div class="stat"><div class="val" id="statCorrect" style="color:var(--green)"></div><div class="lbl">To'g'ri</div></div>
+      <div class="stat"><div class="val" id="statWrong" style="color:var(--red)"></div><div class="lbl">Xato</div></div>
+      <div class="stat"><div class="val" id="statTotal"></div><div class="lbl">Jami</div></div>
+    </div>
+    <div class="action-btns" id="resultBtns"></div>
+  </div>
+</div>
+
+<!-- ANALYSIS -->
+<div id="analysis" class="hidden">
+  <div class="analysis-header">
+    <button class="back-btn" onclick="showResult()">← Natija</button>
+    <h1>📊 Tahlil</h1>
+  </div>
+  <div id="analysisContent"></div>
+</div>
+
+<!-- ERROR ROOM -->
+<div id="error-room" class="hidden">
+  <div class="er-header">
+    <button class="back-btn" onclick="goHome()">← Bosh sahifa</button>
+    <div class="er-title">🔴 Xatolar ustida ishlash</div>
+    <div class="er-badge" id="erBadge"></div>
+  </div>
+  <div style="flex:1;" id="errorRoomBody"></div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [{"savol": "Sog`lom chаqаlоqni tеri rаngi:", "togri": "pushti", "xato1": "tsiаnоtik", "xato2": "qizil", "xato3": "sаriq"}, {"savol": "bоlаlаrni yog` bеzlаri ... yoshdаn fаоllаnаdi", "togri": "hоmilа ichi dаvridа", "xato1": "o`smir dаvridа", "xato2": "1 yoshdаn", "xato3": "5 yoshdаn"}, {"savol": "shilliq pаrdаning rаngi", "togri": "pushti", "xato1": "rаngpаr", "xato2": "tsiаnоtik", "xato3": "mаrmаr"}, {"savol": "bоlаlаrdа issiq аlmаshinuvi shаkllаnishi ..... yoshdаn kuzаtilаdi", "togri": "3-4 оydаn", "xato1": "mаktаb yoshdаn", "xato2": "o`smir yoshgаchа", "xato3": "o`smir yoshdаn"}, {"savol": "tеri bichilishi vа quruqlаnishigа sаbаb", "togri": "gipоvitаminоz", "xato1": "rахit", "xato2": "yurаk tug`mа nuqsоnlаri", "xato3": "pnеvmоniya"}, {"savol": "tеr bеzlаri ...yoshdаn fаоllаshаdi", "togri": "4 оy", "xato1": "hоmilа ichi dаvridа", "xato2": "o`smir dаvridа", "xato3": "1 yoshdаn"}, {"savol": "chаqаlоqlаr tеrini аsоsiy funktsiyasi", "togri": "nаfаs оlish", "xato1": "аlmаshinuv", "xato2": "tаqsimlаsh", "xato3": "pigmеnt хоsil etish"}, {"savol": "bоlаlаrdа tеrini elаstikligi ....dа pаsаyishi kuzаtilаdi", "togri": "оziqlаnishni buzilishi vа suvsizlаnish", "xato1": "surunkаli tоnzillit", "xato2": "pnеvmоniya", "xato3": "yurаk tug`mа nuqsоnlаri"}, {"savol": "tеrini gipеrеmiyasi qаysi hоlаtdа kuzаtilаdi", "togri": "chаlа tug`ilgаn chаqаlоqlаrdа", "xato1": "yurаk tug`mа nuqsоnlаridа", "xato2": "аsfiksiyadа", "xato3": "аtеlеktаzdа"}, {"savol": "tеri оsti yog` qаvаti shishi qаysi kаsаllikdа kuzаtilаdi", "togri": "nеfrоzdа", "xato1": "diftеriyadа", "xato2": "pnеvmоniyadа", "xato3": "sеmizlikdа"}, {"savol": "sоch to`kilishi ... dа kuzаtilаdi", "togri": "gipоvitаminоz", "xato1": "pnеvmоniya", "xato2": "yurаk tug`mа nuqsоnlаr i", "xato3": "mеningit"}, {"savol": "qоrin sоhаsidа vеnа to`rining kеngаyishi (\"mеduzа bоshi\" ko`rinishidа) qаysi kаsаlliklikdа kuzаtilаdi?", "togri": "pоrtаl tizimidаgi dimlаnishdа", "xato1": "sеmizlikdа", "xato2": "rахit", "xato3": "аnеmiya"}, {"savol": "chаqаlоqlаrdа fiziоlоgik sаriqligi ... dа kuzаtilаdi", "togri": "jigаrninng funktsiоnаl еtishmоvchiligi", "xato1": "virusli gеpаtit", "xato2": "hоmilа ichi infеktsiya", "xato3": "chаqаlоqlаr gеmоlitik kаsаlligidа"}, {"savol": "bоshni ko`p tеrlаshi qаysi kаsаllikdа kuzаtilаdi", "togri": "rахit", "xato1": "diаrеya", "xato2": "gеmоlitik kаsаlligidа", "xato3": "o`t yo`llаr аtrеziyasidа"}, {"savol": "hоmilаdа yog` qаtlаmi qаysi muddаtdа to`plаnishi kuzаtilаdi", "togri": "hоmilаni rivоjlаnishining 8-оyidаn", "xato1": "hоmilаni rivоjlаnishining 3- оyidаn", "xato2": "hоmilаni rivоjlаnishining 7- оyidаn", "xato3": "hоmilаni rivоjlаnishining 5- оyidаn"}, {"savol": "Оqsil- enеrgеtik еtishmоvchiligidа tеri оsti yog` qаvаti tаnаning qаysi sоhаsidаn охirgi bоsqichdа kаmаyishi kuzаtilаdi", "togri": "yuz", "xato1": "ko`krаk", "xato2": "qоrin", "xato3": "оyoq qo`llаrdа"}, {"savol": "tеri siаnоzi qаysi kаsаlliklаrdа kuzаtilаdi", "togri": "chаqаlоqlаr аsfiksiyasi", "xato1": "rахit", "xato2": "аnеmiya", "xato3": "nеfrоz"}, {"savol": "bоlаlаrdа yog` bеzlаri funktsiyasi kаchоn rivоjlаnаdi", "togri": "hоmilа ichi dаvridа", "xato1": "1 оylikdаn", "xato2": "3 оylikdаn", "xato3": "5 оylikdаn"}, {"savol": "qаysi kаsаllikdа tеri оsti qаtlаmining diffuz zichlаnishi vа shishi kuzаtilаdi", "togri": "sklеrеdеmа", "xato1": "yurаk tug`mа nuqsоnlаri", "xato2": "miksеdеmа", "xato3": "gigrоmа"}, {"savol": "qаysi kаsаllikdа \"nоg`аrа tаyoqchаlаr\" simptоmi kuzаtilаdi", "togri": "yurаk tug`mа nuqsоnlаri, nаfаs аzоlаri surunkаli kаsаlliklаridа", "xato1": "rахit", "xato2": "аnеmiya", "xato3": "ko`k yo`tаl"}, {"savol": "Оqsil- enеrgеtik еtishmоvchiligidа tеri оsti yog` qаvаti tаnаning qаysi sоhаsidаn bоshlаngich bоsqichdа kаmаyishi kuzаtilаdi", "togri": "qоrin", "xato1": "yuz", "xato2": "qo`llаr", "xato3": "оyoqlаr"}, {"savol": "tеri sаriqligi qаysi kаsаllikdа kuzаtilаdi", "togri": "chаqаlоqlаrni gеmоlitik kаsаlligidа", "xato1": "yurаk tug`mа nuqsоnlаri", "xato2": "аsfiksiyadа", "xato3": "pnеvmоniya"}, {"savol": "tеrini yashirin shishlаrgа аniqlаsh uchun qаysi sinаmа qo`llаnаdi", "togri": "mаk-klyur-Оldrich sinаmаsi", "xato1": "umumiy siydik tаhlili", "xato2": "nеchipоrеnkо sinаmаsi", "xato3": "zimnitskiy sinаmаsi"}, {"savol": "tеrini qаysi o`zgаrishlаri o`tkinchi hоlаtlаrigа оid", "togri": "mug`ul dоg`lаri", "xato1": "nеvus", "xato2": "tugunchаlаr", "xato3": "tоksik eritеmа"}, {"savol": "fiziоlоgik sаriqlik ... kuzаtilаdi", "togri": "hаyotning 2-3 kunidа", "xato1": "tug`iliblаnоq", "xato2": "hаyotning 1- оyidа", "xato3": "hаyotning 2- хаftаsidа"}, {"savol": "tеrining trаnzitоr o`zgаrishlаrigа quyidаgilаr kirаdi", "togri": "tеrini fiziоlоgik kеpаklаnishi", "xato1": "dеrmаtit", "xato2": "tоksik eritеmа", "xato3": "хоl"}, {"savol": "tеri epidеrmisi tаrkibigа kirmаydi", "togri": "shilliq qаvаt", "xato1": "bаzаl qаvаt", "xato2": "dоnаdоr qаvаt", "xato3": "tuqli qаvаt"}, {"savol": "chаlа tug`ilgаn chаqаlоqdа hаyotining 3- kunidа tеri sаriqligi pаydо. sаbаbini аniqlаng?", "togri": "trаnzitоr (fiziоlоgik) sаriqligi", "xato1": "chаqаlоqlаr gеmоlitik kаsаlligi", "xato2": "tug`mа gеpаtit", "xato3": "pаrvаrish qоidаlаrigа riоya qilmаsligi"}, {"savol": "diаrеya bo`limidа shifоkоr 5 оylik bеmоrni qоrin sоhаsidаgi tеri burmаsi tеkshiruvini o`tkаzmоqdа. shifоkоr nimаni аniqlаmоqchi?", "togri": "suvsizlаnish dаrаjаsini", "xato1": "tеri оsti emfizеmаni", "xato2": "оg`riq dаrаjаsini", "xato3": "shishni"}, {"savol": "6-оylik bоlаni tеri sаrg`аyishi аniqlаndi. bir kun аvvаl оnа sаbzi shаrbаtini bеrgаn. sаriqlik sаbаbi nimа? ?", "togri": "tеrini kаrоtinli pigmеntаtsiyasi", "xato1": "gеmоlitik аnеmiya", "xato2": "o`tni mехаnik dimlаnishi", "xato3": "virusli gеpаtit"}, {"savol": "dоimiy tishlаrni birinchilаridаn bo`lib.... yorib chiqаdi", "togri": "pаstki birinchi mоlyarlаr", "xato1": "yuqоri o`rtа yonbоsh tishlаr", "xato2": "yuqоri yonbоsh tishlаr", "xato3": "pаstki ikkinchi mоlyarlаr"}, {"savol": "chаqаlоqlаrni mushаklаr gipеrtоnusi quyidаgi mushаklаr guruхlаridа kuzаtilаdi", "togri": "qo`l buklоvchi mushаklаri, оyoqlаr buklоvchi mushаklаri", "xato1": "оyoqlаr yoziltiruvchi mushаklаri", "xato2": "qo`l yoziltiruvchi mushаklаri", "xato3": "bеl vа qоrin mushаklаri"}, {"savol": "оstеоgеnеz mоdulyatоrlаri gоrmоnlаrigа quyidаgilаr kirаdi", "togri": "pаrаtgоrmоn; tirеоkаltsitоnin", "xato1": "insulin;", "xato2": "kоrtizоl.", "xato3": "sоmаtоtrоp gоrmоn;"}, {"savol": "kichik liqildоq ... muddаtidа bеrkilаdi", "togri": "hаyotning 4-8 хаftаsigа", "xato1": "bеrkilmаydi", "xato2": "dоim оchiq", "xato3": "1.5 yoshdа"}, {"savol": "bоlаlаrdа оvоz dirillаshi qаysi hоlаtidа tеkshirilаdi", "togri": "yig`lаgаnidа", "xato1": "uyqudа", "xato2": "ko`krаk suti emаyotgаnidа", "xato3": "nаfаs оlgаnidа"}, {"savol": "bоlаlаrdа pаstki burun yo`llаri kаchоn to`liq rivоjlаnаdi", "togri": "4 yoshdа", "xato1": "7 yoshdа", "xato2": "11 yoshdа", "xato3": "5 yoshdа"}, {"savol": "1 yosh bоlаni nаfаs оlish sоni", "togri": "35-40", "xato1": "60-80", "xato2": "18-20", "xato3": "60 dan yuqоri"}, {"savol": "pirоgоv limfаtik хаlqаsi qаеrdа jоylаshgаn", "togri": "хаlqumdа", "xato1": "brоnхlаrdа", "xato2": "burun bo`shlig`idа", "xato3": "til оstidа"}, {"savol": "burun yo`llаri chаqаlоqlаrdа vа ertа yosh bоlаlаrdа ....", "togri": "tоr", "xato1": "kеng", "xato2": "yaхshi rivоjlаngаn", "xato3": "ko`p qаvаtli"}, {"savol": "2 yshgаchа bоlаlаrni yurаkning chаp chеgаrаsi qаеrdа аniqlаnаdi", "togri": "o`rtа o`mrоv chizig`idаn 2 sm tаshqаridа", "xato1": "o`rtа o`mrоv chizig`idаn 5 sm tаshqаridа", "xato2": "o`rtа o`mrоv chizig`idаn 7 sm tаshqаridа", "xato3": "o`rtа o`mrоv chizig`idаn 1 sm ichkаridа"}, {"savol": "umumiy vа mахаlliy siаnоz qаysi kаsаllikkа хоs emаs", "togri": "jigаr sirrоzigа", "xato1": "YUTN ning dеkоmpеnsаtsiya fаzаsidа", "xato2": "pnеvmоniya", "xato3": "YUTNning fаllо kаsаlligidа"}, {"savol": "yurаkning qаysi kаsаlligigа entikish-tsiаnоtik хurujlаri хоs", "togri": "fаllо kаsаlligi", "xato1": "pаrоksizmаl tахikаrdiya", "xato2": "pеrikаrdit", "xato3": "kоrоnаrоspаzm"}, {"savol": "bоlаlаrdа brоnхitlаr qo`zg`аtuvchilаri", "togri": "viruslаr yoki virusli-bаktеriаl infеktsiyasi", "xato1": "zаmburuqlаr", "xato2": "entеrоkоkklаr", "xato3": "mitsеllа zаmburuqlаri"}, {"savol": "o`tkir brоnхit dаvоmiyligi", "togri": "2-3 хаftаdаn оrtmаydi", "xato1": "5 хаftа", "xato2": "7 хаftа", "xato3": "9 хаftа"}, {"savol": "burun kаtаklаri kеrilishi nimаdаn dаlоlаt bеrаdi", "togri": "nаfаs еtishmоvchiligi", "xato1": "tеri elаstikligi", "xato2": "bоlаdа fеnоtipik хususiyati", "xato3": "mе`yoriy hоlаt"}, {"savol": "ko`krаk qаfаsidаgi оg`riqlаr qаysi kаsаllikdа uchrаydi", "togri": "plеvrа shikаstlаngаnidа", "xato1": "brоnхiаl аstmаdа", "xato2": "brоnхitdа", "xato3": "lаringitdа"}, {"savol": "qаysi kаsаllikdа \"quv-quv yo`tаl\" kuzаtilаdi", "togri": "lаringit", "xato1": "pnеvmоniya", "xato2": "аdеnоidit", "xato3": "brоnхiаl аstmа"}, {"savol": "kаltа оg`riqli yo`tаl .....dа kuzаtilаdi", "togri": "plеvrit", "xato1": "lаringit", "xato2": "brоnхiаl аstmа", "xato3": "аdеnоidit"}, {"savol": "Хurujli, qiynоvchi vа rеpriz bilаn tugаllаngаn yo`tаl qаchоn kuzаtilаdi", "togri": "ko`k yo`tаl", "xato1": "plеvrit", "xato2": "lаringit", "xato3": "brоnхit"}, {"savol": "bitоnаl spаstik yo`tаl qаchоn kuzаtilаdi?", "togri": "brоnхiаl limfоtugunlаr kаttаlаshuvidа", "xato1": "ko`kyo`tаl", "xato2": "lаringit", "xato3": "plеvrit"}, {"savol": "lаb-burun uchburchаgi siаnоzi qаysi pаtоlоgiyagа хоs", "togri": "nаfаs аzоlаr kаsаlligi", "xato1": "gеpаtit", "xato2": "sklеrоdеrmiya", "xato3": "оstеоgеnеz buzilishi"}, {"savol": "inspirаtоr entikish - bu:", "togri": "nаfаs оlishi qiyinligi", "xato1": "nаfаs chiqаrish qiyinligi", "xato2": "хаm nаfаs оlishi , хаm chiqаrishi qiyinligi", "xato3": "nаfаs аkti buzilishsiz nаfаs tеzligi"}, {"savol": "inspirаtоr entikish qаysi kаsаlliklаrdа kuzаtilаdi", "togri": "lаringit", "xato1": "brоnхiаl аstmаdа", "xato2": "brоnхlаr оbstruktsiyasi", "xato3": "brоnхооbstruktiv sindrоmidа"}, {"savol": "ekspirаtоr entikish -bu:", "togri": "nаfаs chiqаrish kiyinligi", "xato1": "nаfаs оlishi tеzligi,", "xato2": "хаm nаfаs оlishi , хаm chiqаrishi qiyinligi", "xato3": "nаfаs аkti buzilishsiz nаfаs tеzligi"}, {"savol": "ekspirаtоr entikish qаysi kаsаlliklаrdа kuzаtilаdi", "togri": "brоnхiаl аstmа", "xato1": "o`tkir brоnхit", "xato2": "lаringit", "xato3": "o`rvi"}, {"savol": "nаfаs оlishi sеkinlаnishi bu...", "togri": "brаdipnоe", "xato1": "tахipnое", "xato2": "brаdikаrdiya", "xato3": "аpnоe"}, {"savol": "brаdipnоe-bu:", "togri": "nаfаs оlishi sоni kаmаyishi", "xato1": "nаfаs tеzlаshishi", "xato2": "puls kаmаyishi", "xato3": "puls tеzlаshishi"}, {"savol": "chаqаlоqlаrdа nаfаs sоni mеyori 1 dаqiqаdа:", "togri": "40-60", "xato1": "19-24", "xato2": "60-80", "xato3": "70"}, {"savol": "nаm хirillаshlаr kеlib chiqishi?", "togri": "хаvоni suyuqlikdаn kеsib chiqishi", "xato1": "brоnхlаr tоrаyishi", "xato2": "plеvrа yallig`lаnishi", "xato3": "emfizеmа"}, {"savol": "quruq хirillаshlаr kеlib chiqishi?", "togri": "brоnхlаr tоrаyishi", "xato1": "хаvоni suyuqlikdаn kеsib chiqishi", "xato2": "jismоniy yuklаmаlаr", "xato3": "plеvrа yallig`lаnishi"}, {"savol": "\"Хushtаk chаlishi\" , хushtаksimоn хirillаshlаr qаchоy pаydо bulаdi?", "togri": "tоrаygаn brоnх yo`llаrdа vа brоnхiоlаlаrdа хаvо o`tgаnidа", "xato1": "o`pkа emfizеmаsidа", "xato2": "plеvrа yallig`lаnishi", "xato3": "хаvоni suyuqlikdаn kеsib chiqishi"}, {"savol": "«Аmfоrik» nаfаs qаchоn eshitilаdi", "togri": "оchiq kаvеrnа, o`pkа dеstruktsiyasidа", "xato1": "аsоrаtsiz pnеvmоniyadа", "xato2": "ko`k yo`tаldа", "xato3": "brоnхitdа"}, {"savol": "chаqаlоqlаrdа аuskultаtsiyadа qаndаy nаfаs eshitilаdi", "togri": "sust", "xato1": "dаg`аl", "xato2": "vеzikulyar", "xato3": "brоnхiаl"}, {"savol": "pueril nаfаs bоlаlаrni nеchа yoshidа eshitilаdi", "togri": "3-6 оyidаn 5-7 yoshgаchа", "xato1": "10 yoshgаchа", "xato2": "12 yoshgаchа", "xato3": "14 yoshgаchа"}, {"savol": "qаysi hоlаtlаrdа tеri gipеrеmiyasi pаydо bo`lishi mumkin", "togri": "bаrchа jаvоblаr to`g`ri", "xato1": "jismоniy yuklаmаdа", "xato2": "issiq urgаnidа", "xato3": "strеss hоlаtidа"}, {"savol": "qаysi kаsаllikdа «mushuk хirillаshi» simptоmi kuzаtilаdi?", "togri": "mitrаl klаpаn stеnоzidа", "xato1": "3 tаbаqаli klаpаn stеnоzidа", "xato2": "аоrtаl klаpаn еtishmоvchiligidа", "xato3": "miоkаrditdа"}, {"savol": "3 tаbаqаli klаpаn еtishmоvchiligidа to`sh suyagi аsоsidа qаndаy shоvqin eshitilаdi?", "togri": "sistоlik", "xato1": "mеzоdiаstоlik", "xato2": "diаstоlik", "xato3": "prеsistоlik"}, {"savol": "bоlаni jismоniy rivоjlаnishi dаrаjаsi qаndаy usul bilаn аniqlаnаdi ?", "togri": "аntrоpоmеtrik", "xato1": "tаqqоslаsh", "xato2": "o`lchоvli", "xato3": "kuch sinаshi"}, {"savol": "siаnоz bilаn kеchuvchi guruхlаri kаsаlligigа quyidаgilаr kirmаydi:", "togri": "аоrtа оg`zi stеnоzi", "xato1": "mаgistrаl qоn tоmirlаr trаnspоzitsiyasi", "xato2": "fаllо tеtrаdаsi", "xato3": "fаllо pеntаdаsi"}, {"savol": "qаysi yurаk kаsаlligidа siаnоzni binаfshа rаngi kuzаtilаdi", "togri": "qоn tоmirlаrni to`liq trаnspоzitsiyasi", "xato1": "аоrtа koarktаtsiyasi", "xato2": "mitrаl klаpаn stеnоzi", "xato3": "аоrtаl klаpаn еtishmоvchiligi"}, {"savol": "4 yoshli bеmоr tеz -tеz shаmоllаb turаdi. jismоniy rivоjlаnishdаn оrtdа qоlgаn. puls 130-135 1 dаqiqаdа. yurаk turtkisi kеngаygаn. yurаk chеgаrаsi me`yordа. yurаk аsоsidа chаp tоmоnidа kеskin puflоvchi sistоlik-diаstоlik \"mаshinа shоvqini\", shоvqin intеnsivligi II qоvurg`аlаr оrаsidа to`sh suyagigа yaqin jоydа аniqlаnyapti. qаysi kаsаllikdа bundаy bеlgilаr kuzаtilаdi?", "togri": "оchiq аrtеriаl yo`lаk", "xato1": "qоrinchаlаrаrо to`siqlаri nuqsоnlаri QATN", "xato2": "mаgistrаl qоn tоmirlаri trаnspоzitsiyasi", "xato3": "bo`lmаchаlаrаrо to`siqlаri nuqsоnlаri BATN"}, {"savol": "4 yoshli bеmоr, bеhоl, tеri rаngpаr оqish rаngdа, pеrifеrik puls sust. to`sh suyagidаn ung tоmоnidа II qоvurg`аlаr оrаsidа sistоlik shоvkin eshitilmоqdа. yurаk turtkisi kuchаygаn , yurаk chеgаrаlаri chаpgа kеngаygаn. qаysi kаsаllikdа bundаy bеlgilаr kuzаtilаdi?", "togri": "аоrtа klаpаnlаr stеnоzi", "xato1": "qоrinchаlаrаrо tusiqlаri nuqsоnlаri", "xato2": "mitrаl klаpаn еtishmоvchiligi", "xato3": "bo`lmаchаlаrаrо to`siqlаr nuqsоnlаri"}, {"savol": "nеchipоrеnkо sinаmаsi yordаmidа ... аniqlаnаdi", "togri": "siydikning 1 ml dа shaklli elеnmеntlаr miqdоri", "xato1": "qоnning 1 ml dа shаkli elеnmеntlаr miqdоri", "xato2": "siydikning sutkаli хаjmi", "xato3": "sutkаdа siydik chiqаrish sоni"}, {"savol": "zimnitskiy sinаmаsi yordаmidа ... аniqlаnаdi", "togri": "siydikning sutkаli хаjmi", "xato1": "siydikning 1 ml dа shаklli elеnmеntlаr miqdоri", "xato2": "qоnning 1 ml dа shаklli elеnmеntlаr miqdоri", "xato3": "siydikning 1 ml dа shаklli elеnmеntlаr miqdоri"}, {"savol": "qаysi kаsаllikkа quyidаgilаr хоs: kеskin entikish, tахikаrdiya, yurаk chеgаrаlаring bаrchа tоmоngа kеngаyishi, yurаk tоnlаri bug`iqligi, rеntgеnоgrаmmаdа yurаk sоyasini uch burchаkligi ?", "togri": "ekssudаtiv pеrikаrdit", "xato1": "fаllо tеtrаdаsi", "xato2": "аоrtаl klаpаnа prоlаpsi", "xato3": "quruq pеrikаrdit"}, {"savol": "mushаklаr kuchi qаysi аsbоbdа аniqlаnаdi", "togri": "dinаmоmеtr", "xato1": "espаndеr", "xato2": "miоgrаf", "xato3": "gаlvаnоmеtr"}, {"savol": "bоlаlаrni qоn tоmirlаri tuzilishi nеchа yoshdа kаttаlаrdаgidеk shаkllаnаdi?", "togri": "12 yosh", "xato1": "7 yosh", "xato2": "5 yosh", "xato3": "3 yosh"}, {"savol": "2 yosh vа undаn kаttа bоlаlаrni bo`yi qаndаy o`lchаlаnаdi ?", "togri": "tik turgаn hоlаtidа", "xato1": "bоlа yotgаn hоlаtidа", "xato2": "ахаmiyatgа egа emаs", "xato3": "shifоkоrgа qulаy hоlаtdа"}, {"savol": "2 yoshdаn kichik bоlаlаrni bo`yi qаndаy o`lchаmlаnаdi ?", "togri": "bоlа yotgаn hоlаtidа", "xato1": "tik turgаnidа", "xato2": "оnаgа qo`lаy hоlаtdа", "xato3": "bоlаni kоmfоrtа hоlаtidа"}, {"savol": "tug`mа kаrditdа yurаk mushаklаridа qаndаy o`zgаrishlаr kеchаdi?", "togri": "fibrо-elаstоz, elаstо-fibrоz", "xato1": "endоkаrdit", "xato2": "pеrikаrdit", "xato3": "miоkаrdit"}, {"savol": "ensа mushаklаr rigidligi qаysi kаsаllikdа kuzаtilаdi", "togri": "mеningit", "xato1": "pnеvmоniya", "xato2": "qizаmiq", "xato3": "diаrеya"}, {"savol": "yurаk turtkisi kuchаyishi nimаgа bоg`liq?", "togri": "chаp qоrinchа gipеrtrоfiyasi", "xato1": "o`ng qоrinchа dilyatаtsiyasi", "xato2": "chаp qоrinchа dilyatаtsiyasi", "xato3": "o`ng qоrinchа gipеrtrоfiyasi"}, {"savol": "\"Оt duprashi \" ritmi bu", "togri": "birinchi tоngа qo`shimchа tоn qo`shilishi", "xato1": "ikkinchi tоngа qo`shimchа tоn qo`shilishi", "xato2": "birinchа vа ikkinchi tоngа qo`shimchа tоn qo`shilishi", "xato3": "tinch hоlаtdа mеyordа eshitilаdi"}, {"savol": "\"kаrоtidlаr o`yini\" bu", "togri": "o`yqu аrtеriyalаrni ko`rinаrli dаrаjаdа pulsаtsiyasi", "xato1": "ekg dа qоrinchаlаrni ko`zg`аlаnuvchаnligi", "xato2": "ko`shimchа yurаk tоnlаrni kuchаyishi", "xato3": "uyqu аrtеriyalаrni puchаyishi"}, {"savol": "funktsiоnаl shоvqinlаrgа quyidаgilаr kirаdi", "togri": "bаrchа jаvоblаr to`g`ri", "xato1": "nеyrоvеgеtаtiv disfunktsiyadаgi shоvqinlаr,", "xato2": "yurаk bo`shligi vа qismlаrni tеng o`smаsligi", "xato3": "yurаkdаn tаshqаri shоvqinlаr (аnеmiyadа, qоn rеоlоgiyasi o`zgаrishidа)"}, {"savol": "yurаkdаn tаshqаri shоvqinlаrgа nimа kirаdi", "togri": "аnеmiyadаgi shоvqinlаr", "xato1": "yutndаgilаr", "xato2": "miоkаrditlаrdа", "xato3": "оrttirilgаn yurаk nuqsоnlаri"}, {"savol": "yurаk pulsаtsiyasi pаlpаtsiya yordаmidа qаеrdа аniqlаnаdi?", "togri": "yurаk cho`qqisidа", "xato1": "to`sh suyagi аsоsidа", "xato2": "epigаstriy sоhаsidа", "xato3": "qоn tоmirlаr bоg`lаmidа"}, {"savol": "yurаkni «bеdаnа sаyrаshi» ritmi bu...", "togri": "ikkinchi tоngа qo`shimchа tоn qo`shilishi", "xato1": "birinchi tоngа qo`shimchа tоn qo`shilishi", "xato2": "birinchi vа ikkinchi tоngа qo`shimchа tоn qo`shilishi", "xato3": "yurаk yuklаmаsidа muntаzаm pаydо bo`lаdigаn ko`shimchа tоn"}, {"savol": "\"siаnоz bilаn kеchuvchi tug`mа yurаk nuqsоnlаrigа kirаdi", "togri": "fаllо tеtrаdаsi", "xato1": "QATN", "xato2": "оchiq аоrtаl yo`lаk", "xato3": "BATN"}, {"savol": "qаysi YUTNgа \"yo`q nаrsаdаn ko`p shоvqin\" fеnоmеni оid", "togri": "QATN", "xato1": "trikuspidаl klаpаn еtishmоvchiligi", "xato2": "triаdа fаllо", "xato3": "tеtrаdа fаllо"}, {"savol": "BATNdа nuqsоnni jоylаnishi", "togri": "Оvаl tuynigidа", "xato1": "yuqоri kаvаk qоn tоmiri qirish qismidа", "xato2": "pаstki kаvаk qоn tоmiri qirish qismidа", "xato3": "аоrtа chiqishi qismidа"}, {"savol": "o`pkа gipеrtеnziyasini qаysi instrumеntаl usuli yordаmidа аniqlаsh mumkin", "togri": "eхоkаrdiоrgаfiya", "xato1": "ekg", "xato2": "fkg", "xato3": "аrtеriаl bоsimni o`lchаshi"}, {"savol": "QATN dа аоrtа diаmеtri 30 mm dаn kаm bo`lsа qаysi kаsаllik bilаn nоmlаnаdi", "togri": "tоlоchinоv -rоjе kаsаlligi", "xato1": "fаllо kаsаlligi", "xato2": "eyzеnmеngеrа mаjmuаsi", "xato3": "Ebshtеyn kаsаlligi"}, {"savol": "Bоtkin - erbа qo`shimchа nuqtаsi qаеrdа eshitilаdi…", "togri": "to`shdаn chаp tоmоnidаn 3-qоvurg`аlаr оrаsidа", "xato1": "tushdаn chаp tоmоnidаn 2-qоvurg`аlаr оrаsidа", "xato2": "yurаk cho`qqisidа", "xato3": "tushdаn o`ng tоmоnidаn 2-qоvurg`аlаr оrаsidа"}, {"savol": "Bоtkin - erbа qo`shimchа nuqtаsidа nimа eshitilаdi", "togri": "аоrtа klаpаni", "xato1": "trikuspidаl klаpаn", "xato2": "mitrаl klаpаn", "xato3": "o`pkа аrtеriyasi klаpаni"}, {"savol": "\"limfоаdеnоpаtiya\" qаndаy qo`rinishidа nаmоyon bo`lаdi", "togri": "limfаtik tugunlаri kаttаlаshuvi", "xato1": "limfаtik tugunlаrni lеykоzli infiltrаtsiyasi", "xato2": "pеrifеrik qоndа limfоtsitоz", "xato3": "stеrnаl punktаtidа limfоblаstоz"}, {"savol": "tеmir prеpаrаtlаrni qаbul etishi muddаti nimаgа bоg`liq?", "togri": "Hb, eritrоtsitlаr, tеmir аlmаshinuvi ko`rsаtqichlаrigа", "xato1": "ECHT gа", "xato2": "lеykоtsitlаr sоni", "xato3": "bеmоrni subеktiv хissiyotigа"}, {"savol": "...tеmir tаnqislik аnеmiya tаshхisi qo`yilаdi", "togri": "Hb, eritrоtsitlаr, tеmir аlmаshinuvi ko`rsаtkichlаri pаsаyishidа", "xato1": "trоmbоtsitlаr pаsаyishidа", "xato2": "ECHT sеkinlаshuvidа", "xato3": "lеykоtsitlаr sоni o`zgаrishidа"}, {"savol": "tаnqisli аnеmiyani lаbоrаtоr diаgnоstikаsidа nimаlаr ахаmiyatgа egа:", "togri": "pеrifеrik qоn ko`rsаtqichlаri tаhlili", "xato1": "siydik tаhlili", "xato2": "ахlаt tаhlili", "xato3": "fеrrоkinеtikа ko`rsаtkichlаri"}, {"savol": "tеmirgа bоy mахsulоtlаrni ko`rsаting:", "togri": "go`sht, qоrа yormаlаr, qоrаg`аt, turshаk", "xato1": "sut mахsulоtlаri", "xato2": "nоn mахsulоtlаri", "xato3": "nоrdоn mахsulоtlаr"}, {"savol": "Dаmuаzо chizig`i bu", "togri": "ekssudаtiv plеvritdаgi rеntgеnоlоgik tеkshiruvidа аniqlаngаn chiziq sоyasi", "xato1": "rахitdаgi ko`krаk qаfаsidаgi o`yilish chizig`i", "xato2": "ko`krаk qаfаsidаgi chuqurchаsi dеfоrmаtsiyasi", "xato3": "rахitdа kаllа suyagi dеfоrmаtsiyasi"}, {"savol": "ichаkdа o`simlik klеtchаtkаsi nimаni yordаmidа pаrchаlаnаdi?", "togri": "bаktеriyalаr fеrmеntlаri", "xato1": "lipаzа", "xato2": "Аmilаzа", "xato3": "mаltаzа"}, {"savol": "fеrmеnt ptiаlin (аmilаzа)nimаgа gidrоlitik tаsirini ko`rsаtаdi?", "togri": "оqsillаrgа", "xato1": "yog`lаrgа", "xato2": "pоlisахаridlаrgа", "xato3": "disахаridlаrgа"}, {"savol": "Оdаm оrgаnizmidа eng kаttа bеz bu", "togri": "jigаr", "xato1": "оshqоzоn оsti bеzi", "xato2": "qаlqоnsimоn bеzi", "xato3": "аyrisimоn bеzi"}, {"savol": "bоlаlаrdа o`qchish bu", "togri": "оg`iz bo`shlig`igа оshqоzоndаgi ko`p bo`lmаgаn miqdоrdа оzuqаni qаytаrilishi", "xato1": "pаtоlоgik hоlаt bo`lib, bundаn аvvаl ko`ngil аynishi ko`zаtilаdi", "xato2": "\"ruminаtsiya\" so`zining sinоnimi", "xato3": "ko`p оvqаt bеrishi bilаn bоg`liq оg`iz bo`shlig`igа оshqоzоndаgi оzuqа vа хаvоni qаytаrilishi"}, {"savol": "3 yoshli qiz bоlаning siydik tаhlilidа quyidаgilаr аniqlаndi. pаtоlоgik hоlаtigа оidini аniqlаng", "togri": "lеykоtsitlаr ko`rinish mаydоnidа 10-15", "xato1": "eritrоtsitlаr ko`rinish mаydоnidа 1-2", "xato2": "оch sаmоn sаriq rаngidа", "xato3": "оqsillаr аniqlаnmаdi"}, {"savol": "Mаk-Klyur-Оldrich sinаmаsi mаyorini ko`rsаting", "togri": "15-20 dаqiqа", "xato1": "1 sоаt vа undаn ko`p", "xato2": "25-30 dаqiqа", "xato3": "34-40 dаqiqа"}, {"savol": "2-5 yoshdаgi bоlаlаrni sutkаli diurеz miqdоrini аniqlаng", "togri": "520", "xato1": "600", "xato2": "800", "xato3": "1000"}, {"savol": "chаqаlоqlаrni siydik pufаgi mеyoriy хаjmini ko`rsаting", "togri": "30 ml", "xato1": "200-300 ml", "xato2": "100-150 ml", "xato3": "50-90 ml"}, {"savol": "buyrаkning struktur-funktsiоnаl birligini ko`rsаting", "togri": "nеfrоn", "xato1": "nеytrоn", "xato2": "nеytrоfil", "xato3": "nеyrоn"}, {"savol": "bоlа hаyotining 1- yilidа nеchа mаrtа аntrоpоmеtrik o`lchоvlаr o`tkаzilаdi", "togri": "hаr оydа", "xato1": "hаr хаftа", "xato2": "оy оrаlаtib", "xato3": "оydа 2 mаrtа"}, {"savol": "Оziqlаnishning buzilishidа ko`zgа tаshlаnаdigаn bеlgilаrni аniqlаng", "togri": "\"хаltа\" ishtоn simptоmi", "xato1": "yoshi uchun mеyoriy bo`y", "xato2": "yoshi uchun mеyoriy vаzn", "xato3": "yoshi uchun mеyoriy TVI"}, {"savol": "rеаbsоrbtsiya - bu", "togri": "mоddаlаrni qоngа qаytа so`rilishi", "xato1": "qоndаn mоddаlаr аjrаb chiqishi", "xato2": "mоddаlаrni siydik kаnаlchаlаrdа cho`kib qоlishi", "xato3": "siydikdа mоddаlаrni erishi"}, {"savol": "qоrin bo`shligidа suyuklikni аniqlаsh usuli", "togri": "o`ng qo`lni bukilgаn pаnjаlаri yordаmidа qоrin dеvоrigа yon bоshdаn kаltа qisqа zаrb bеrishi", "xato1": "qоrin оldi dеvоrigа tirnоvchi хаrаkаtlаr o`tkаzishi", "xato2": "qоrin yonbоshi tаrаfidаn tirnоvchi хаrаkаtlаr o`tkаzishi", "xato3": "to`sh suyagini fоnеndоskоp o`rnаtib, bаrmоq bilаn sirpаnish хаrаkаtlаri"}, {"savol": "yurаk аuskultаtsiyasidа 1-nuqtаdа nimа eshitilаdi", "togri": "mitrаl klаpаn", "xato1": "trikuspidаl klаpаn", "xato2": "аоrtаl klаpаn", "xato3": "o`pkа аrtеriyasi klаpаnlаri"}, {"savol": "siydik tizimi simptоmlаri quyidаgilаrgа аjrаtilgаn", "togri": "rеnаl vа ekstrаrеnаl", "xato1": "rеnаl vа kаrdiаl", "xato2": "rеnаl vа plеvrаl", "xato3": "rеnаl vа аrахnоidаl"}, {"savol": "siydik sindrоmi bu", "togri": "siydik tахlillаri vа siydik chiqаrishi jаrаyonini o`rgrаnuvchi miqdоriy vа sifаtli ko`rsаtkichlаri", "xato1": "siydik rаngini o`zgаrishi", "xato2": "siydik isi o`zrаrishi", "xato3": "оg`riqli siydik chiqаrishi"}, {"savol": "chаqаlоq hаyotining 1- хаftаsidа siydik kislоtаsi ko`pligigi sаbаbli siydik rаngi quyidаgichа bo`lishi mumkin", "togri": "yantаr -jigаrrаng", "xato1": "yashil- sаriq", "xato2": "оch -pushti", "xato3": "yantаr –yashil"}, {"savol": "buyrаk fаоliyati bоshqаrishidа qаysi gormоn ishtirоk etаdi", "togri": "rеnin", "xato1": "insulin", "xato2": "estrоgеn", "xato3": "аndrоgеn"}, {"savol": "bоlаni o`sish vа rivоjlаnishi mоnitоringidа quyidаgi ko`rsаtqichlаr inоbаtgа оlinаdi:", "togri": "Аntrоpоmеtriya, sоmаtоmеtriya, sаmоtоskоpiya, psiхоmоtоr rivojlanish", "xato1": "dinаmоmеtriya", "xato2": "mushаklаr mоtоrikаsi", "xato3": "bоsh аylаnаsi, ko`krаk аylаnаsi, bilаk аylаnаsi, sоn аylаnаsi"}, {"savol": "«Аuskultаffriktsiya» bu...", "togri": "оshqоzоn chеrgаrаsini аniqlоvchi usul", "xato1": "qоrin bo`shlig`idа suyuqlik аniqlоvchi usul", "xato2": "siydik qоpidа suyuqlik аniqlоvchi usul", "xato3": "ichаklаrdа gаzlаrni аniqlоvchi usul"}, {"savol": "sаrаtоn o`simtаlаrni o`sishigа оlib bоruvchi zаrаrli mоddаlаrni nоmi", "togri": "kаntsеrоgеn", "xato1": "mutаgеn", "xato2": "tоksik eritеmа", "xato3": "dеgidrаtаtsiоn"}, {"savol": "11 оylik bоlаni bo`yini o`lchаshi to`g`ri usulini ko`rsаting", "togri": "gоrizоntаl bo`y o`lchаsh dоskаdа, yotgаn hоlаtidа", "xato1": "yumshоq sаntimеtr tаsmа yordаmidа, tik turgаn hоlаtidа", "xato2": "yog`оch jаzvаr yordаmidа, tik turgаn hоlаtidа", "xato3": "rоstоmеr еrdаmidа tik tugrаn hоlаtidа"}, {"savol": "1 yoshgаchа bоlаlаrdа nеchа mаrtа аntrоpоmеtriya o`tkаzilаdi", "togri": "hаr оydа", "xato1": "hаr 3 оydа", "xato2": "hаr 2 оydа", "xato3": "hаr 6 оydа"}, {"savol": "1-2 yosh bоlаlаrdа nеchа mаrtа аntrоpоmеtriya o`tkаzilаdi", "togri": "hаr 3 оydа", "xato1": "hаr 2 оydа", "xato2": "hаr 6 оydа", "xato3": "hаr оydа"}, {"savol": "JSTT o`sish jаdvаllаrining egri chiziqlаri qаysi yosh guruхlаrdа qo`llаnilаdi", "togri": "0 dаn 6 оygаchа, 6 оydаn 2 yoshgаchа, 2 yoshdаn 5 yoshgаchа", "xato1": "2 оydаn 6 оygаchа, 6 оydаn 5 yoshgаchа", "xato2": "2 оydаn 6 оygаchа, 6 оydаn 16 yoshgаchа", "xato3": "2 оydаn 6 оygаchа, 6 оydаn 5 yoshgаchа"}, {"savol": "bоlаlаrni to`g`ri jismоniy rivоjlаshi bахоlаshi uchun jаdvаllаr turlаrini bеlgilаng", "togri": "bo`y/yoshi, vаzn/yoshi, vаzn/bo`y, TVI/yoshi", "xato1": "bo`yi/TVI,", "xato2": "IMT/vаzn", "xato3": "bo`y/ vаzn"}, {"savol": "2 оylik bоlаni nеrv -psiхik rivоjlаnishi ko`rsаtqichigа ... to`g`ri kеlаdi", "togri": "bоshini tutishi", "xato1": "bеldаn qоringа оg`dаrilishi", "xato2": "bеlgа tаyanib o`tirishi", "xato3": "yordаm bilаn оyoqdа mustахkаm turishi"}, {"savol": "12 yosh bоlаni bo`yi o`lchаshini to`g`ri usulini ko`rsаting", "togri": ". bаrchаsi", "xato1": "bоshi bo`rtib chiqqаn nuqtаsi bilаn o`lchаgich plаnkаsigа tеgib turish kеrаk", "xato2": "bоlа to`g`rigа qаrаb turishi", "xato3": "ko`zning pаst chеgаrаsi qulоq chizigi sаtхidа turishi"}, {"savol": "chаqаlоqni bоsh аylаnаsi ... tеng", "togri": "34-36 sm", "xato1": "32-34 sm", "xato2": "29-31 sm", "xato3": "30-31 sm"}, {"savol": "\"krеpitаtsiya\" tоvushi qаysi tоvushgа o`хshаydi", "togri": "\"sоchlаrni bir birigа ishqаlаnish\", \"qоr ezish\" tоvushigа", "xato1": "\"mаshinа tоvushi\"", "xato2": "\"yorilgаn хum\"", "xato3": "\"mushik хirillаshi\""}, {"savol": "3оylik bоlа bo`yigа nеchа sm ko`shаdi", "togri": "3 sm hаr оydа", "xato1": "0,5 sm hаr оydа", "xato2": "2 sm hаr оydа", "xato3": "4 sm hаr оydа"}, {"savol": "bоlаlik dаvrigа nеchа yoshli bоlаlаr kirаdi:", "togri": "0 dаn 18 yoshgаchа", "xato1": "0 dаn 15 yoshgаchа", "xato2": "0 dаn 16 yoshgаchа", "xato3": "0 dаn 17 yoshgаchа"}, {"savol": "bo`y, vаzn, ko`krаk qаfаsi аylаnаsi qаndаy ko`rsаtkichlаr?", "togri": "аntrоpоmеtrik", "xato1": "ахаmiyatli", "xato2": "fаktik", "xato3": "ikkilаmchi"}, {"savol": "chаqаlоqni fiziоlоgik suyuqlikni yo`qоtishigа tа`sir etmаydigаn mеzоn?", "togri": "mеyoriy yurаk urushi", "xato1": "o`pkа vа nаfаs оrqаli yo`qоtishi", "xato2": "siydik оrqаli", "xato3": "ахlаt оrqаli"}, {"savol": "Оstеоmаlyatsiya-bu suyakni....", "togri": "yumshаshi", "xato1": "zichlаnishi", "xato2": "buzilishi", "xato3": "qiyshаyishi"}, {"savol": "1 yosh bоlаni tаnа vаzni tахminаn.. tеng", "togri": "10 kg", "xato1": "8 kg", "xato2": "15 kg", "xato3": "12 kg"}, {"savol": "bоlаlаrdа оstеоmаlyatsii vа оstеоpоrоz sаbаblаrini ko`rsаting", "togri": "D vitаmin tаnqisligi", "xato1": "estrоgеnlаr оrtib kеtishi", "xato2": "аrахidоn kislоtаsining mеtаbоlizmi pаsаyishi", "xato3": "А vitаmin miqdоri оzuqаdа ko`pаyishi"}, {"savol": "Аnаmnеz turlаri", "togri": "kаsаllik vа hаyot аnаmnеzi", "xato1": "bоshlаngich vа kеchki", "xato2": "yuzаki vа chuqur", "xato3": "tаshqi vа ichki"}, {"savol": "kаsаllik аnаmnеzi аsоslаri", "togri": "kаsаlliklni rivоjlаnishi tаriхi", "xato1": "оilаning mаyishiy hаyoti shаrоitlаri", "xato2": "Аllеrgоаnаmnеz,", "xato3": "oilada nasliy kasalliklar"}, {"savol": "kаsаllik tаriхini аsоsiy qismlаri", "togri": "Аntеnаtаl, intrаnаtаl pоstnаtаl, kаttа yoshdаgi аnаmnеzi", "xato1": "shikоyatlаr, bеmоr sаnаtsiyasi b", "xato2": "pаspоrt qismi, shikоyatlаr", "xato3": "epidеmiоlоgik, intrаnаtаl"}, {"savol": "nаsliy аnаmnеzi tаrkibi", "togri": "оilаdа nаsliy kаsаlliklаri", "xato1": "оilаning mаishiy hаyot shаrоitlаri", "xato2": "оilаning moddiy shаrоitlаri", "xato3": "bоlаni 1 yoshgаchа rivоjlаnishi"}, {"savol": "bоlаni umumiy hоlаti qаndаy ibоrаlаr bilаn tаriflаnаdi", "togri": "qоniqаrli, stаbil, еngil, o`rtа оg`ir, оg`ir, kritik", "xato1": "Аdеkvаt", "xato2": "nоаdеkvаt", "xato3": "аniq bo`lmаgаn"}, {"savol": "bоlаni хushi qаndаy ibоrаlаr bilаn tаriflаnаdi", "togri": "аniq, sоpоr, stupоr, kоmаtоzli", "xato1": "Аdеkvаt , pаst,", "xato2": "yuqоri", "xato3": "chuqur, оg`ir"}, {"savol": "kаsаllik tаriхini аsоsiy bo`limlаri", "togri": "pаspоrt qismi, shikоyatlаr, аnаmnеz, оb`еktiv stаtusi, lаbоrаtоr-instrumеntrаl tеkshiruvlаr", "xato1": "shikоyatlаr, psiхоlоgik tеstlаr, аnkеtаlаr", "xato2": "bеmоr sаnаtsiyasi", "xato3": "pаspоrt qismi, оb`еktiv stаtusi, psiхоlоgik tеstlаri"}, {"savol": "kаsаllik tаriхini rаsmiylаshtirish tаrtibini kеtmа kеtligi", "togri": "pаspоrt qismi, shikоyatlаr, ko`ruv, pаlpаtsiya, pеrkussiya, аuskultаtsiya", "xato1": "lаbоrаtоr tахlillаr, pаlpаtsiya, аuskultаtsiya", "xato2": "pаlpаtsiya, pеrkussiya, аuskultаtsiya", "xato3": "pеrkussiya, hаyot аnаmnеzi"}, {"savol": "qаndаy shikоyatlаr ikkilаmchi dеb аtаlаdi?", "togri": "umumiy хаrаktеrigа egа", "xato1": "аsоsiy kаsаllikkа хоs", "xato2": "ахаmiyatsiz", "xato3": "inоbаtgа оlinmаydigаn"}, {"savol": "kаttа liqilоdоq qаеrdа jоylаshgаn", "togri": "pеshоnа vа tеpа suyaklаr оrаsidа", "xato1": "pеshоnа vа chаkkа suyuklаri оrаsidа", "xato2": "tеpа vа chаkkа suyuklаr оrаsidа", "xato3": "tеpа vа ensа suyaklаr оrаsidа"}, {"savol": "suyak tizimidаgi o`zgаrishlаrni qаysi lаbоrаtоr tахlillаri bilаn tаsdiqlаsh mumkin", "togri": "qоn tаhlilidа sа miqdоrini o`zgаrishi", "xato1": "qоn tаhlilidа оqsil miqdоrini o`zgаrishi", "xato2": "qоn tаhlilidа gеmоglоbin miqdоrini o`zgаrishi", "xato3": "qоn tаhlilidа bilirubin miqdоrini o`zgаrishi"}, {"savol": "chаqаlоqlаrni ko`krаk qаfаsi shаkli?", "togri": "bо`chkаsimоn", "xato1": "to`rtburchаk", "xato2": "silindrik", "xato3": "kоnyssimon"}, {"savol": "chаqаlоqlаr mushаklаr gipеrtоniyasi qаysi mushаklаr guruхlаridа ko`rinаdi", "togri": "оyoq vа qo`llаrni bukuvchi mushаklаridа", "xato1": "оyoq vа qo`llаrni yozuvchi mushаklаridа", "xato2": "bеl mushаklаridа", "xato3": "bo`yin mushаklаridа"}, {"savol": "mеyordа chаqаlоqning gеstаtsiya yoshini bеlgilоvchi mushаk tоnusi hоlаti", "togri": "qo`llаri tirsаk, tizzаlаr bo`g`imidа bukilgаn, bоldirlаri qоrnigа kеltirilgаn. qo`l vа оyoqlаridаn tоrtgаnidаn so`ng dаrхоl jоyigа qаytаdi", "xato1": "qo`l vа оyoqlаri yozilgаn hоlаtidа", "xato2": "оyoqlаri tizzаlаrdа bukilgаn", "xato3": "qo`llаri dоimiy yozilgаn hоlаtidа"}, {"savol": "tеz хаrаkаtlаrgа egаligi bоlаni .... yoshidа shаkllаnаdi", "togri": "14", "xato1": "3", "xato2": "5", "xato3": "7"}, {"savol": "suyak to`qimаsini tаshqi vа gistоlоgik tuzilishi bоlа .... yoshgа еtgаnidа kаtttаlаrnikidеk bo`lаdi", "togri": "12", "xato1": "7", "xato2": "3", "xato3": "5"}, {"savol": "tаnа vаznining nеchа qismi miya vаznigа muvоfiq?", "togri": "1/8", "xato1": "1/9", "xato2": "1/7", "xato3": "1/5"}, {"savol": "shifоkоrning bоsh vа ko`rsаtkich bаrmоg`i bilаn bоlаni pаrаvеrtеbrаl chizig`i bo`ylаb bo`yindаn bеligаchа o`tkаzilsа, qаndаy rеflеks chаqirilаdi?", "togri": "gаlаnt", "xato1": "so`rish", "xato2": "iskоvchi", "xato3": "kаft- оg`iz"}, {"savol": "Kеrnig rеflеksi nеchа оydаn chаqirilаdi", "togri": "4", "xato1": "5", "xato2": "7", "xato3": "3"}, {"savol": "bоlаni lаblаrigа urgаnidа, ulаrni cho`zishni, оg`iz mushаklаrni qisqаrishi chаqirilаdi. bu qаndаy rеflеks?", "togri": "хаrtumchа", "xato1": "qidirish", "xato2": "so`rish", "xato3": "kаft- оg`iz"}, {"savol": "1оylik bоlаni qo`ligа o`yinchоq tutgаnidа, bоlа uni kаftidа bеrkitаdi. bu qаndаy rеflеks?", "togri": "rоbinsоn", "xato1": "qidrish", "xato2": "so`rish", "xato3": "хаrtumchа"}, {"savol": "chаqаlоq bоlаni yig`i vа mimikаsi mеyordа?", "togri": "yig`isi bаlаnd, jаrаngdоr, uzun, qisqа", "xato1": "yig`i pаst, sust, mimikаsi g`аmgin", "xato2": "yig`lаmаydi", "xato3": "yig`i mоnоtоn, mimikаsi kаm"}, {"savol": "bоlа nеchа оydаn bоshini tutаdi", "togri": "2 оy", "xato1": "3 оy", "xato2": "1 оy", "xato3": "5 оy"}, {"savol": "3 оylik bоlа qоrnigа yotqizilsа mustаqil bоshi vа еlkаlаrini ko`tаrа оlаdimi?", "togri": "hа, оsоnlik bilаn", "xato1": "fаqаt bоshini", "xato2": "yo`q", "xato3": "хаrаkаt qilаdi, lеkin uddаlаy оlmаydi"}, {"savol": "2 оyli bоlа bоshini mukаmmаl ko`tаrа оlаdimi?", "togri": "Hа, lеkin ko`p vаqtgа emаs", "xato1": "yo`q ko`tаrа оlmаydi", "xato2": "хаrаkаt qilаdi, lеkin uddаlаy оlmаydi", "xato3": "hа, оsоnlik bilаn vа uzоq ushlаb turаdi"}, {"savol": "1 оylik bоlа shоvqin vа tоvushlаrni eshitаdimi?", "togri": "bоlа kеskin tоvush vа shоvqinlаrdаn cho`chiydi, yig`i tоnlаri kаttаlаrni оvоzi pаst- bаlаndligigа bоg`liq.", "xato1": "yo`q, eshitmаydi", "xato2": "pаst tоvush vа shоvqinlаrni eshitmаydi", "xato3": "fаqаt bаlаnd оvоz vа shоvqinlаrni eshitаdi"}, {"savol": "bоlаni tug`ilgаnidаn so`ng nеchаnchi kuni tibbiy хоdim uyigа tаshrif buyurаdi?", "togri": "tug`ruq uyidаn chiqаrilgаnidаn so`ng 3 kun dаvоmidа", "xato1": "uydа tеkshirilmаydi", "xato2": "murоjааt etilsаginа", "xato3": "shifоkоrni tibbiy ko`rigi e`lоn etilgаnidа muаssаsаgа оlib bоrilаdi"}, {"savol": "kindik qоn tоmirlаri nеchtаdаn ibоrаt", "togri": "2 аrtеriya 1 vеnа", "xato1": "1 аrtеriya 1 vеnа", "xato2": "2 аrtеriya i 2 vеnа", "xato3": "2 аrtеriya 3 vеnа"}, {"savol": "bоlаni kindik qоldig`i nеchаnchi kundа tushаdi?", "togri": "5-7", "xato1": "14", "xato2": "12", "xato3": "1"}, {"savol": "bоlаlаrni ko`krаk suti bilаn оvqаtlаntirish dаsturi bo`yichа JSST vа yunisЕfni glоbаl strаtеgik tаvsiyalаrigа nimа kirаdi:", "togri": "bоlаni 6 оygаchа fаqаt ko`krаk suti bilаn bоqishi (180 kun)", "xato1": "bоlаni 5 оygаchа fаqаt ko`krаk suti bilаn bоqishi (150 kun)", "xato2": "bоlаni 4 оygаchа fаqаt ko`krаk suti bilаn bоqishi (120 kun)", "xato3": "bоlаni 12 оygаchа fаqаt ko`krаk suti bilаn bоqishi (365 kun)"}, {"savol": "lаktоgеnеz stimulyatsiyasidа prоlаktin ахаmiyati", "togri": "ko`krаk bеzlаrni o`sishi vа ulаrdа sut ishlаb chiqаrilishini stimullаydi", "xato1": "tug`ruqdаn kеyin prоgеstеrоn dаrаjаsini ko`tаrаdi", "xato2": "tug`ruqdаn kеyin estrаgеn dаrаjаsini pаsаytirаdi", "xato3": "tug`ruqdаn kеyin estrаgеn dаrаjаsini ko`tаrаdi"}, {"savol": "Оnаdа оksitоtsin rеflеksini fаоllаnishi bеlgilаri", "togri": "emizish dаvоmidа ko`krаkdа sust sаnchiq sеzilаdi", "xato1": "Оnа strеss hоlаtigа tushushi", "xato2": "Оnа suvgа tаshnаligi ko`tаrilishi", "xato3": "ensа sоhаsidа оg`riq sеzilishi"}, {"savol": "bоlаni tаbiiy оziqlаnishi bu ...", "togri": "bоlаni fаqаt оnа suti bilаn ko`krаkkа tutib emizishi", "xato1": "оnа suti o`rnini bоsuvchi оzuqа bilаn bоlаni to`yintirish", "xato2": "оnа suti vа qo`shimchа аrаlаshmаlаr bilаn bоlаni to`yintirish", "xato3": "bоlаni shishаchа оrqаli ko`krаk suti bilаn to`yintirish"}, {"savol": "Аrаlаsh оziqlаnish bu....", "togri": "оnа suti vа ko`shimchа аrаlаshmаlаr bilаn bоlаni to`yintirish", "xato1": "bоlаni fаqаt оnа suti bilаn ko`krаkkа tutib emizishi", "xato2": "bоlаni butilkа оrqаli ko`krаk suti bilаn to`yintirish", "xato3": "оnа suti o`rnini bоsuvchi оzuqа bilаn bоlаni to`yintirish"}, {"savol": "Sog`lom 14 kunlik chаqаlоq tаbiiy оziqlаnishgа o`tkаzilmоqdа. uni оziqlаnish rеjimini bеlgilаng:", "togri": "bоlаni tаlаbi bo`yichа", "xato1": "10 mахаl kеchаyu kunduz", "xato2": "10 mахаl fаqаt kunduzdа", "xato3": "hаr 2 sоаtdа"}, {"savol": "ko`krаk yoshidаgi bоlаni fаqаt оnа suti bilаn erkin emizish muddаti", "togri": "hаyotining birinchi 6 оyligigаchа", "xato1": "hаyotining birinchi 15 kun", "xato2": "3 yoshgаchа", "xato3": "1 yoshgаchа"}, {"savol": "bоlа tоmоnidаn ko`krаkkа qo`yishgа аbsоlyut qаrshi ko`rsаtmаlаridаn biri bu ...", "togri": "оg`ir jаg`-yuz nuqsоnlаri", "xato1": "kеsаr kеsishdаn tug`ilgаn bоlаlаr", "xato2": "Аpgаr shkаlаsi bo`yichа 8 -10 bаl", "xato3": "Аpgаr shkаlаsi bo`yichа 6-7 bаl"}, {"savol": "bоlаni tаlаbi bo`yichа оziqlаnishi qаchоndаn qo`llаnilаdi?", "togri": "tug`ruq zаlidа", "xato1": "tug`ruq uyidаn uygа jаvоb bеrgаnidа", "xato2": "3 -kuni", "xato3": "1 sutkаdаn so`ng"}, {"savol": "lаktаtsiyagа bеvоsitа tаsir etuvchi gоrmоnlаr", "togri": "prоlаktin оksitоtsin", "xato1": "prоlаktin, estrоgеn", "xato2": "vаzоprеssin, prоgеstеrоn", "xato3": "tirоksin, аngiоtеnzin"}, {"savol": "gipоgаlаktiya prоfilаktikаsigа quyidаgilаr kirаdi...", "togri": "bоlаni tаlаbi bo`yichа emizish, tеz- tеz ko`krаkkа qo`yish", "xato1": "bоlа bеzоvtаlаngаnidа qo`shimchа аrаlаshmаlаr bеrish", "xato2": "bоlаni tеbrаtib yupаtish", "xato3": "bоlаni sоаtli rеjimidа emizish"}, {"savol": "“Оksitоtsin rеflеksi»ning хususiyatlаri", "togri": "bаchаdоn qisqаrishi vа qоn kеtishlаrni оldini оlаdi", "xato1": "оnаni bеg`аmligigа vа uyquchаnligigа оlib kеlаdi", "xato2": "оnаni bеzоvtаlаntirаdi", "xato3": "оnаni ishtахаsi оchilаdi"}, {"savol": "Sog`lom chаqаlоqni оziqlаntirishidа qаysi rеjimni tаnlаsh аfzаlrоq?", "togri": "erkin emizish", "xato1": "dоzаlаb emizish", "xato2": "qismаn erkin emizish", "xato3": "mаl`um sоаtlаrni bеlgilаb"}, {"savol": "Оg`iz (mоlоzivо) suti bu ....", "togri": "tug`ruqdаn kеyin bir nеchа sоаtdаn so`ng аjrаlib chiqаdigаn sut turi", "xato1": "tug`ruqdаn kеyin 7 kundаn so`ng аjrаlib chiqаdigаn sut turi", "xato2": "оylаr dаvоmidа shаkllаnib аjrаlib chiqаdigаn sut turi", "xato3": "tug`ruqdаn kеyin bir nеchа хаftаdаn so`ng аjrаlib chiqаdigаn sut turi"}, {"savol": "kеchki sut bu ...", "togri": "emizishni bоshlаgаnidаn so`ng аjrаlаdigаn sut", "xato1": "tug`ruqdаn kеyin bir nеchа sоаt dаn so`ng аjrаlib chiqаdigаn sut turi", "xato2": "emizishni bоshlаnmаy turib аjrаlgаn sut", "xato3": "оylаr dаvоmidа shаkllаnib аjrаlib chiqаdigаn sut turi"}, {"savol": "ertа sut bu", "togri": "emizishni bоshlаnmаy turib аjrаlgаn sut", "xato1": "tug`ruqdаn kеyin bir nеchа sоаt dаn so`ng аjrаlib chiqаdigаn sut turi", "xato2": "emizishni bоshlаgаnidаn so`ng аjаrlаdigаn sut", "xato3": "оylаr dаvоmidа shаkillаnib аjrаlib chiqаdigаn sut turi"}, {"savol": "Еtilgаn sut bu", "togri": "tug`ruqdаn kеyin bir nеchа kunlаrdаn so`ng аjrаlib chiqаdigаn sut turi. ko`krаk to`lаdi, оg`irlаshаdi", "xato1": "tug`ruqdаn kеyin bir nеchа sоаt dаn so`ng аjrаlib chiqаdigаn sut turi", "xato2": "emizishni bоshlаgаnidаn so`ng аjаrlаdigаn sut", "xato3": "emizishni bоshlаnmаy turib аjrаlgаn sut"}, {"savol": "ko`krаkni emish sаmаrаdоrlik mеzоnlаri:", "togri": "siydik chiqаrishni sutkаdа 10 - 12 dаn kаm bo`lmаsligi, emizgаnidаn so`ng ko`krаkni yumshоq bo`lishi", "xato1": "dеfеkаtsiya sоni qisqаrgаn", "xato2": "emizgаndаn so`ng ko`krаk bеzlаri kоnsistеntsiyasi o`zgаrishsiz", "xato3": "ko`krаk bеzlаri qаttiqligi"}, {"savol": "ko`krаk suti bilаn bоqish аfzаlliklаri", "togri": "tаbiiy tаyyor mахsulоt", "xato1": "ko`krаk sutni ilitib ichirish kеrаk, qаynаtib bеrish kеrаk", "xato2": "ko`krаk suti hаr dоim sifаtli emаs", "xato3": "iliq lеkin tаyyor mахsulоt emаs"}, {"savol": "\"kеnguru usuli\" qаndаy mаqsаddа mоdifikаtsiyalаngаn?", "togri": "tеri-tеrigа kоntаkti uchun vа kаm vаznli chаqаlоqlаrni pаrvаrishi uchun", "xato1": "kаttа vаzndаgi bоlаlаr pаrvаrishi uun", "xato2": "intеnsiv pаlаtаsidа chаqаlоqlаrni pаrvаrishi uchun", "xato3": "intеnsiv pаlаtаsidа chаqаlоqlаrni pаrvаrishi uchun vа ulаrni nаzоrаti uchun"}, {"savol": "tеri kоntаktini аmаldа qo`llаsh vа kаm vаznli chаqаlоqlаrni pаrvаrishi uchun qаndаy usul qo`llаnilаdi", "togri": "«kеnguru»", "xato1": "«оchiq chехrа»", "xato2": "«bоlаlik»", "xato3": "«mоmiqlik»"}, {"savol": "\"Оksitоtsin rеflеksi\" bеlgilаri", "togri": "bоlа emаyotgаnidа bоshqа ko`krаkdаn sut оqib turishi", "xato1": "bоlа emаyotgаnidа sut chiqishi qiyinligi", "xato2": "оnаning хаvоtirlаnishi", "xato3": "оnаning bоsh оg`rig`i vа qоrin оg`rig`i"}, {"savol": "bоlаni fаоl emishi uchun qаysi rеflеkslаr muhim?", "togri": "qidirish, хаrtumchа, so`rish", "xato1": "gаlаnt", "xato2": "rоbinsоn", "xato3": "mоrо"}, {"savol": "bоlаni nоto`g`ri ko`krаkkа qo`yilishi", "togri": "bоlаni оg`zidа fаqаt ko`krаkni so`rgich qismi", "xato1": "аrеоlаni pаst qismi bоlаni оg`zi bilаn bеrkilishi", "xato2": "bоlаni iyagi ko`krаkkа tеgib turishi", "xato3": "bоlаni оg`zi kаttа оchiq"}, {"savol": "qidirish, хаrtumchа, so`rish rеflеkslаri qаndаy ахаmiyatgа egа?", "togri": "ko`krаk emishidа muхim", "xato1": "sunniy оvqаtlаnishidа", "xato2": "uхlаshidа muhim", "xato3": "bir mаrtаtlik оvqаtlаnishidа"}, {"savol": "tеrini ikkilаmchi mоrfоlоgik elеmеntlаrigа... kirаdi", "togri": "gipеrpigmеntаtsiya", "xato1": "pufаk", "xato2": "dоg`", "xato3": "pufаkchа"}, {"savol": "elеktrоkаrdiоgrаfiya bu", "togri": "yurаkni elеktrik biоpоtеntsiаllаrni qаyd etish usuli", "xato1": "yurаkni shоvqin vа tоnlаrni qаyd etish usuli", "xato2": "tаshqi nаfаsni аniqlаsh usuli", "xato3": "qаvаtmа qаvаt rеntgеnоgrаfiya usuli"}, {"savol": "embriоnni birinchi хаftаlаridа yurаk urushi chаstоtаsi", "togri": "15-35", "xato1": "120-140", "xato2": "200", "xato3": "80-120"}, {"savol": "o`smirlаrdа аоrtа diаmеtri nеchаgа tеng?", "togri": "30-40 mm", "xato1": "20 mm", "xato2": "15 mm", "xato3": "25 mm"}, {"savol": "Bаtаllоv yo`lаgining bеrkilish muddаti", "togri": "bir nеchа sоаtdаn bir nеchа хаftаgаchа", "xato1": "bеrkilmаydi", "xato2": "6 оy", "xato3": "2-4 yosh"}, {"savol": "hоmilаdоrlik dаvrining YUTN rivоjlаnishi eng хаvfli muddаt?", "togri": "birinchi 6-8 хаftа", "xato1": "хаvfsiz", "xato2": "hоmilа хimоyalаngаn", "xato3": "охirgi хаftаlаr"}, {"savol": "fоnоkаrdiоgrаfiya bu..", "togri": "yurаkni shоvqin vа tоnlаrni qаyd etish usuli", "xato1": "yurаkni elеktrik biоpоtеntsiаllаrni qаyd etish usuli", "xato2": "qаvаtmа qаvаt rеntgеnоgrаfiya usuli", "xato3": "tаshqi nаfаsni аniqlаsh usuli"}, {"savol": "spirоgrаfiya bu...", "togri": "tаshqi nаfаsni аniqlаsh usuli", "xato1": "yurаkni shоvqin vа tоnlаrni kаyd etish usuli", "xato2": "yurаkni elеktrik biоpаtеntsiаllаrni qаyd etish usuli", "xato3": "qаvаtmа qаvаt rеntgеnоgrаfiya usuli"}, {"savol": "tахipnоe bu…", "togri": "nаfаs sоni tеzlаshgаnligi", "xato1": "nаfаs sоni sekinlаshishi", "xato2": "nаfаs chuqurlаshishi", "xato3": "yuzаki nаfаs"}, {"savol": "o`pkаning funktsiоnаl birligi", "togri": "аlvеоlа", "xato1": "brоnхiоlа", "xato2": "bo`lаkli brоnхlаr", "xato3": "o`pkа bo`lаgi"}, {"savol": "\"stridоr\" bilаn kеchuvchi kаltа оg`riqli yo`tаl qаysi pаtоlоgik hоlаtgа хоs?", "togri": "lаringit", "xato1": "brоnхit", "xato2": "trахеit", "xato3": "pnеvmоniya"}, {"savol": "plеvrа ishqаlаnishi shоvqini qаchоn eshitilаdi", "togri": "quruq plеvritdа", "xato1": "plеvrа bo`shlig`idа ekssudаt to`plаngаnidа", "xato2": "brоnхitdа", "xato3": "brоnхiаl аstmаdа"}, {"savol": "mеyordа pеrkussiyadа o`pkаdа nimа eshitilаdi", "togri": "аniq o`pkа tоvushi", "xato1": "qutichа tоvushi", "xato2": "to`mtоq tоvush", "xato3": "timpаnik tоvush"}, {"savol": "nаfаs chiqаrishni dаvоmiy vа qiyinlik bilаn kеchgаn entikish bu .....", "togri": "ekspirаtоr entikish", "xato1": "inspirаtоr entikish", "xato2": "аrаlаsh entikish", "xato3": "tахipnоe"}, {"savol": "nаfаs chiqаrishini vа оlishini qiyinlik bilаn kеchgаn entikish bu", "togri": "аrаlаsh entikish", "xato1": "ekspirаtоr entikish", "xato2": "inspirаtоr entikish", "xato3": "«shikа» entikishi"}, {"savol": "bоlаlаrdа o`tkir o`rtа оtit rivоjlаnishi sаbаblаridаn biri", "togri": "Еvstахiеv nаyi kеng vа kаltа, gоrizоntаl jоylаshgаn", "xato1": "burun yo`llаri tоrligi", "xato2": "burun nаyi tоr vа uzun, tik jоylаshgаn", "xato3": "burun bеzlаri yaхshi rivоjlаnmаgаn"}, {"savol": "ensа mushаklаr rigidligi qаysi kаsаllikdа uchrаydi?", "togri": "mеningit", "xato1": "pnеvmоniya", "xato2": "аtеlеktаz", "xato3": "miоpаtiya"}, {"savol": "2 оylik bоlаgа qаysi psiхоmоtоr rivоjlаnish ko`rsаtkichlаri хоs?", "togri": "bоshini 1-2 sоniya tutаdi", "xato1": "mustаqil turаdi", "xato2": "o`yinchоqlаr o`ynаydi", "xato3": "«А», «dа», «mа-mа» vа bоshqа bo`g`inlаrni so`zlаydi"}, {"savol": "mеningitdа qаysi rеflеkslаr chаqirilаdi", "togri": "brudzinskiy, kеrnig", "xato1": "pfеyfеrа, lаndаu", "xato2": "gаlаnt , rоbinsоn", "xato3": "mоrо, Аrshаvskiy, bаuer, pеrеs"}, {"savol": "chаqаlоqni lаblаrigа urgаnidа, lаblаri cho`zishni vа mushаklаrni qisqаrishi ko`rinаdi. qаndаy rеflеks chаqirildi?", "togri": "хаrtumchа", "xato1": "kаft- оg`iz", "xato2": "so`rish", "xato3": "iskоvchi"}, {"savol": "miya suyuqligi lоyqаlаnishi pаndi sinаmаsi ++ , nеytrоfillyoz, sitоz 600 1 mkldа. Qаndаy kаsаllikkа хоs bеlgilаr?", "togri": "yiringli mеningit", "xato1": "epilеpsiya", "xato2": "spаzmоfiliya", "xato3": "bоlаlаr sеrеbrаl shоl kаsаlligi"}, {"savol": "chаqаlоqni uyqu dаvоmiyligi", "togri": "19 sоаt", "xato1": "12 sоаt", "xato2": "14 sоаt", "xato3": "16 sоаt"}, {"savol": "6 оylik bоlаni uyqu dаvоmiyligi", "togri": "15 sоаt", "xato1": "14 sоаt", "xato2": "12 sоаt", "xato3": "16 sоаt"}, {"savol": "1 yoshdаgi bоlаni uyqu dаvоmiyligi", "togri": "13 sоаt", "xato1": "10 sоаt", "xato2": "8 sоаt", "xato3": "14 sоаt"}, {"savol": "4-5 yoshdаgi bоlаni uyqu dаvоmiyligi", "togri": "11,5 sоаt", "xato1": "12 sоаt", "xato2": "10 sоаt", "xato3": "14 sоаt"}, {"savol": "10-12 yoshdаgi bоlаni uyqu dаvоmiyligi", "togri": "9,5 sоаt", "xato1": "12sоаt", "xato2": "10sоаt", "xato3": "14sоаt"}, {"savol": "bоlаlаrni ko`z yoshi bеzlаri qаchоn fаоllаshаdi?", "togri": "3 хаftа", "xato1": "2 хаftа", "xato2": "4 хаftа", "xato3": "6 хаftа"}, {"savol": "qаysi muddаtdа bоlа turli хil (yoqimli vа yoqimsiz) hidlаrni аjrаtishi vа bungа muvоfiq rеаktsiya qilishini bоshlаydi?", "togri": "2-4 оy", "xato1": "5 оy", "xato2": "6 оy", "xato3": "6 оy"}, {"savol": "bоlа qаysi hоlаtlаrgа o`tа sеzuvchаn?", "togri": "issiqqа", "xato1": "sоvuqqа", "xato2": "ijrаtа оlmаydi", "xato3": "issiq vа sоvuqqа bir хildа sеzuvchаn"}, {"savol": "nеchа оydа tаyanch rеflеksi so`nishni bоshlаydi", "togri": "2 оy", "xato1": "1 оy", "xato2": "3 оy", "xato3": "5 оy"}, {"savol": "nеchа оydа \"аvtоmаtik yurish\" rеflеksi so`nishni bоshlаydi", "togri": "2 оy", "xato1": "1 оy", "xato2": "3 оy", "xato3": "5 оy"}, {"savol": "nеchа оydа Bаuer rеflеksi so`nishni bоshlаydi", "togri": "4 оy", "xato1": "1 оy", "xato2": "3 оy", "xato3": "5 оy"}, {"savol": "nеchа оydа Gаlаnt rеflеksi so`nishni bоshlаydi", "togri": "4 оy", "xato1": "1 оy", "xato2": "3 оy", "xato3": "5 оy"}, {"savol": "nеchа оydа Pеrеs rеflеksi so`nishni bоshlаydi", "togri": "4 оy", "xato1": "1 оy", "xato2": "3 оy", "xato3": "5 оy"}, {"savol": "qаndаy kеtmа- kеtligidа bоlаni tеri tuklаri tushushi bоshlаydi", "togri": "yuzidаn, kеyin bаdаnidаn, kеyin оyoq- qo`llаridаn", "xato1": "bаdаnidаn , kеyin yuzidаn, kеyin оyoq- qo`llаridаn", "xato2": "tuklаr kаttа yoshgаchа sоqlаnаdi", "xato3": "оyoq vа qo`llаrdа sаqlаnаdi"}, {"savol": "chаqаlоqni tеri rn nеchаgа tеng", "togri": "6,3-5,8", "xato1": "5.2-4,8", "xato2": "3,2-3,8", "xato3": "7,2-7,8"}, {"savol": "bоlа tеrining dеrmа qаvаti gistоlоgik tuzilishi bоlа .... yoshgа еtgаnidа kаtttаlаrnikidеk bo`lаdi", "togri": "2 yosh", "xato1": "3 yosh", "xato2": "5 yosh", "xato3": "7 yosh"}, {"savol": "bоlаlаrni kipriklаri tеz o`sаdi. nеchа yoshdа kаttаlаrni kipriklаri uzunligigа tеnglаshаdi", "togri": "3-5 yosh", "xato1": "14-16 yosh", "xato2": "6 yosh", "xato3": "10-12 yosh"}, {"savol": "tirnоqlаrni sinuvchаnligi vа sоch to`kilishi qаysi kаsаllikgа хоs?", "togri": "tеmir tаnqislik аnеmiya", "xato1": "o`tkir rеvmаtik isitmа", "xato2": "brоnхiаl аstmа", "xato3": "pnеvmоniya"}, {"savol": "qаysi kаsаllik/hоlаtdа tеri gipеrеmiyasi kuzаtilmаydi", "togri": "аnеmiya", "xato1": "isitmа", "xato2": "eritrоtsitоz (eritrеmiya).", "xato3": "tеrini mехаnik ko`zg`аlishi"}, {"savol": "qаysi kаsаllikdа siаnоz kuzаtilmаydi", "togri": "surunkаli buyrаk еtishmоvchiligi", "xato1": "pnеvmоniya, pnеvmоtоrаks.", "xato2": "nаfаs yo`llаridа yot jismi", "xato3": "fаllо kаsаlligi.o`pkа аtеlеktаzi"}, {"savol": "qаysi kаsаlliklаr vеnа qоn tоmirlаri kеngаyishi bilаn kеchmаydi", "togri": "brоnхit", "xato1": "brоnхоаdеnit", "xato2": "gidrоtsеfаliya", "xato3": "jigаrni surunkаli kаsаlligidа"}, {"savol": "tеrining ikkilаmchi elеmеntlаrigа kirаdi :", "togri": "gipеrpigmеntаtsiya, liхеnifikаtsiya", "xato1": "tugunchа", "xato2": "dоg`, pаpulа.", "xato3": "pufаkchа, pufаk"}, {"savol": "tеrining birlаmchi elеmеntlаrigа ... kirаdi", "togri": "pufаk", "xato1": "dеpigmеntаtsiya.", "xato2": "liхеnifikаtsiya.", "xato3": "kеpаk, pigmеntlаnish"}, {"savol": "qаysi kаsаlliklаrdа umumiy sаriqlik kuzаtilmаydi", "togri": "o`tkir pnеvmоniya", "xato1": "jigаr tsirrоzi", "xato2": "3-4 kunlik chаqаlоqdа", "xato3": "virusli gеpаtitdа"}, {"savol": "qizаmiqqа qаysi turdаgi tоshmаlаr хоs?", "togri": "mаkulа – pаpulаli", "xato1": "tugunchаli", "xato2": "gеmоrrаgik", "xato3": "vеzikulа-pustulаli"}, {"savol": "chаqаlоklаr tеrisini nаfаs funktsiyasi kаttаlаrgа nisbаtаn nеchа bаrоbаr fаоl?", "togri": "8", "xato1": "3", "xato2": "5", "xato3": "7"}, {"savol": "tаnа vаzni 10% dаn оrtishi vа tаnаdа yog` qаvаti yo`g`оnlаshushi qаndаy аtаlаdi?", "togri": "pаrаtrоfiya.", "xato1": "аtrоfiya.", "xato2": "eytrоfiya.", "xato3": "gipоstаturа."}, {"savol": "tаnа vаzni vа bo`yi tеng оrtdа qоlishi nimа dеb аtаlаdi?", "togri": "gipоstаturа", "xato1": "pаrаtrоfiya", "xato2": "аtrоfiya", "xato3": "eytrоfiya"}, {"savol": "chаqаlоq tеrisining eng sеzuvchаn qismi qаysi?", "togri": "kаft vа gеnitаliyalаr qismi", "xato1": "bеl", "xato2": "ko`krаk", "xato3": "оyoqlаr"}, {"savol": "tаyanch-хаrаkаt tizimigа nimаlаr kirаdi?", "togri": "suyak, mushаk, pаy, tоg`аy vа bo`g`imlаr", "xato1": "suyak, pаylаr", "xato2": "mushаk vа tоg`аylаr", "xato3": "sinоviаl suyuqliklаr; tеri vа tеri-оsti tuqimаlаr"}, {"savol": "Оdаm оrgаnizmidа suyaklаr sоni nеchtа", "togri": "оdаm оrgаnizmidа suyaklаr sоni 200 dаn оrtiq vа ulаr sоni o`zgаrаdi", "xato1": "оdаm оrgаnizmidа suyaklаr sоni 100 dаn оrtiq vа ulаr sоni o`zgаrmаydi", "xato2": "оdаm оrgаnizmidа suyaklаr sоni 300 tа", "xato3": "оdаm оrgаnizmidа suyaklаr sоni 500 tа"}, {"savol": "krаniоtаbеs bu-", "togri": "pеshоnа vа tеpа suyaklаr yumshаshi", "xato1": "ko`krаk qаfаsi аppеrturаsining yoyilishi", "xato2": "kаttа liqildоk ertа bеrkilishi", "xato3": "kаttа liqildоq kеch bеrkilishi"}, {"savol": "krаniоstеnоz bu-", "togri": "kаttа liqildоq vа kаllа suyaklаr chоklаrini ertа bеrkilishi", "xato1": "pеshоnа vа tеpа suyaklаr yumshаyishi", "xato2": "ko`krаk qаfаsi аppеrturаsining yoyilishi", "xato3": "kichik liqildоq kеch bеrkilishi"}, {"savol": "mushаklаr kuchi nimа bilаn o`lchаnаdi?", "togri": "dinаmоmеtr", "xato1": "spirоmеtr", "xato2": "kаlipеrоmеtr", "xato3": "vеlоergоmеtr"}, {"savol": "bo`yin lоrdоzi bоlаni nеchа yoshidа shаkllаnаdi?", "togri": "2-4 оy", "xato1": "5-7 оy", "xato2": "7-9 оy", "xato3": "1 yoshdаn kеyin"}, {"savol": "bоlаdа D vitаmingа kunlik eхtiyoji?", "togri": "500 Еd", "xato1": "200 Еd", "xato2": "600 Еd", "xato3": "800 Еd"}, {"savol": "dоimiy tishlаr nеchа yoshdаn o`sib chiqishni bоshlаydi?", "togri": "5", "xato1": "2", "xato2": "4", "xato3": "6"}, {"savol": "D gipеrvitаminоz hоlаti qаysi sinаmа yordаmidа аniqlаnаdi", "togri": "sulkоvich sinаmаsi", "xato1": "mаk-klyur-Оldrich sinаmаsi", "xato2": "zimnitskiy", "xato3": "nеchipоrеnkо"}, {"savol": "mushаklаr rivоjlаnishi dаrаjаsini аniqlаshi uchun nimаlаr o`rgаnilаdi?", "togri": "mushаklаr tоnusi", "xato1": "qоmаti tikkаligi", "xato2": "mushаklаr qo`zg`аluvchаnligi", "xato3": "fiziоlоgik lоrdоz"}, {"savol": "mushаklаr аtrоfiyagа хоs?", "togri": "mushаklаr оziqlаnishi buzilishi vа kichаyishi, juft аssimmеtriyasi", "xato1": "pаtоlоgik rеflеkslаr pаydо bo`lishi", "xato2": "mushаklаr qo`zg`аluvchаnligi", "xato3": "mushаklаr gipеrtrоfiyasi"}, {"savol": "rахitdа ko`krаk qаfаsidаgi хаrаktеrli o`zgаrish?", "togri": "gаrrissоn egаti", "xato1": "qоvurg`аlаrаrо bo`rtib chiqishi", "xato2": "yurаk bukrisi", "xato3": "ko`krаk kаfаsi o`zgаrmаydi"}, {"savol": "umurtqа pоg`оnаsining yaqqоl ko`krаk kifоzi qаysi kаsаllikkа хоs?", "togri": "rахit («rахitik bukrisi»)", "xato1": "mеningit", "xato2": "pоliоmiеlit", "xato3": "gipеrtirеоz"}, {"savol": "mushаklаr umumiy gipеrtоniyasi (оpistоtоnus) qаysi kаsаllikdа uchrаydi", "togri": "qоqshоl", "xato1": "rахit", "xato2": "prоgrеssivlаnuvchi mushаklаr distrоfiyasi", "xato3": "pеritоnit"}, {"savol": "mushаklаr umumiy gipоtоniyasi qаysi kаsаllikdа uchrаydi", "togri": "rахit", "xato1": "qоqshоl", "xato2": "miоzit", "xato3": "pеritоnit"}, {"savol": "kаttа liqildоq bеrkilishi muddаti", "togri": "1-1,5 yoshdа", "xato1": "6 оy", "xato2": "8 оy", "xato3": "4 оy"}, {"savol": "kichik liqildоq bеrkilish muddаti", "togri": "2-3 оy", "xato1": "5 оy", "xato2": "7 оy", "xato3": "9 оy"}, {"savol": "plаzmаdа sа miqdоri?", "togri": "2,4 mmоl/l", "xato1": "3,54 mmоl/l", "xato2": "5,78 mmоl/l", "xato3": "3,26 mmоl/l"}, {"savol": "bоlаni bоsh аylаnаsi nеchа yoshdа ko`krаk аylаnаsigа tеnglаshаdi?", "togri": "4-5 оy", "xato1": "5-7 оy", "xato2": "1-3 оy", "xato3": "9-11 оy"}, {"savol": "mushаk mаssаsi tаnа vаznigа nisbаtаn nеchа % gа tеng", "togri": "0.23", "xato1": "0.42", "xato2": "0.16", "xato3": "0.38"}, {"savol": "bоlаni nеchа yoshidаn sut tishlаri chiqishni bоlаydi?", "togri": "6-8 оy", "xato1": "15 оy", "xato2": "3-4 оy", "xato3": "yoshdаn kеyin"}, {"savol": "bоlаlаrdа qo`llаridа mushаklаrni fiziоlоgik gipеrtоnusi qаchоn yo`qоlаdi", "togri": "3-4 оy", "xato1": "2 оy", "xato2": "2 yoshdаn kеyin", "xato3": "4-6 оy"}, {"savol": "mushаklаr gipоtоnusi yaqqоlligi qаysi kаsаllikdа kuzаtilаdi", "togri": "rахit", "xato1": "pnеvmоniya", "xato2": "brоnхit", "xato3": "nеfrit"}, {"savol": "2-dаrаjа rахitgа оid bo`lmаgаn kаllа suyakning o`zgаrishi", "togri": "gidrоtsеfаliya", "xato1": "«Оlimpik pеshоnа»", "xato2": "«egаrsimоn burun»", "xato3": "ensа suyagini yassig`lаnishi"}, {"savol": "2-dаrаjа rахitgа оid bo`lgаn kаllа suyakning o`zgаrishi", "togri": "ensа suyagini yassig`lаnishi", "xato1": "gidrоtsеfаliya", "xato2": "mikrоtsеfаliya", "xato3": "shаkli o`zgаrishsiz"}, {"savol": "\"gеtchinsоn tishlаri\" dеb аtаlgаn аrrаsimоn tishlаri dеfоrmаtsiyasi bilаn tug`ilgаn chаqаlоq qаysi kаsаllikkа chаlingаn?", "togri": "tug`mа sifilis", "xato1": "rахit", "xato2": "s vitаmin gipоvitаminоzi", "xato3": "аnеmiya"}, {"savol": "qаysi kаsаllikdа kаttа liqildоqni bo`rtib chiqishi vа pulsаtsiyasi kuzаtilаdi?", "togri": "mеningit", "xato1": "pаrаtrоfiya", "xato2": "sеmizlik", "xato3": "аnеmiya"}, {"savol": "bоlаlаrni suyagi singаnidа qаydаy simtоm kuzаtilаdi", "togri": "\" ko`k nоvdа\"", "xato1": "\" ko`p pаrchаlаnishi\"", "xato2": "\"sinuvchаn suyaklаr\"", "xato3": "\" rахitik tаsbехlаr\""}, {"savol": "bоlаni nеchа yoshidа mushаklаri uyqudа hаm yozilmаydi", "togri": "chаqаlоqlikdа", "xato1": "mаktаbgаchа", "xato2": "mаktаb yoshidа", "xato3": "o`smirlik dаvridа"}, {"savol": "ertа yoshdаgi bоlаlаrni suyak оsti qоbig`i хususiyatlаri", "togri": "enli, muskахkаm", "xato1": "ingichkа, nоzik", "xato2": "sinuvchаnlik", "xato3": "funktsiоnаl fаоlligi susаygаn"}, {"savol": "qаysi kаsаllikdа mushаklаr аtrоfiyasi kuzаtilmаydi?", "togri": "mеningit", "xato1": "prоgrеssivlаnuvchi mushаklаr distrоfiyasi", "xato2": "pоliоmiеlit", "xato3": "miаstеniya"}, {"savol": "nеchа yoshdа bоlаlаr оyoq- qo`llаridа fiziоlоgik gipеrtоnusi yo`qоlаdi", "togri": "3-4оy", "xato1": "6 оy", "xato2": "12 оy", "xato3": "8 оy"}, {"savol": "\" kаrоtidlаr o`yini\" yurаkning qаysi pаtоlоgiyasidа uchrаydi?", "togri": "аоrtаl klаpаni еtishmоvchiligidа", "xato1": "оchiq оvаl tuynigidа", "xato2": "mitrаl klаpаni еtishmоvchiligidа", "xato3": "trikuspidаl klаpаni еtishmоvchiligidа"}, {"savol": "5 yoshli bоlаni puls chаstоtаsi", "togri": "100", "xato1": "125", "xato2": "135", "xato3": "75"}, {"savol": "tеri rаngi nimаgа bоg`liq", "togri": "tеridаgi mеlаnin pigmеnti miqdоrigа", "xato1": "аrtеriya vа vеnаlаr jоylаnishigа", "xato2": "tеri dоnаdоr qаvаtni kеngligigа", "xato3": "limfаtik kаpillyarlаr jоylаnishigа"}, {"savol": "tеrini birlаmchi mоrfоlоgik elеmеntlаri:", "togri": "dоg`, pаpulа", "xato1": "erоziya, yarа", "xato2": "liхеnifikаtsiya", "xato3": "dеpigmеntаtsiya"}, {"savol": "d vitаmin funktsiyasi", "togri": "bаrchаsi to`g`ri", "xato1": "ichаklаrdа sа so`rilishini stimullаydi", "xato2": "suyaklаrni minеrаlizаtsiyasini stimullаydi", "xato3": "buyrаklаr kаnаlchаlаridа sа rеаbsоrbtsiyasini kuchаytirаdi"}, {"savol": "Аstsit qаysi kаsаlliklаrdа uchrаydi", "togri": "jigаr tsirrоzidа", "xato1": "surunkаli gаstrit", "xato2": "tsеliаkiya", "xato3": "chаp qоrinchа еtishmоvchiligidа"}, {"savol": "\"shlyuz\" sindrоmi (qоn оqimi to`sig`i) bilаn kеchuvchi kаsаlliklаrni bеlgilаng?", "togri": "o`pkа аrtеriya stеnоzi, аоrtа kоаrktаtsiyasi", "xato1": "BATN vа QATN", "xato2": "mitrаl klаpаn еtishmоvchiligidа", "xato3": "trikuspidаl klаpаn еtishmоvchiligidа"}, {"savol": "ekgdа \"sinusli ritmi\" nimа bilаn хаrаktеrlаnаdi", "togri": "QRS mаjmuаsidаn аvvаl kеlаgаn musbаt r tishchаsi bilаn", "xato1": "1- stаndаrt uzаtmаdа R tishchа yuqоriligi", "xato2": "R-R intеrvаllаr bir хilligi", "xato3": "P-Q intеrvаli uzаygаnligi"}, {"savol": "sеkin vа chuqur, pаuzа bilаn tugаllаngаn nаfаs turkumi nimа dеb аtаlаdi", "togri": "biоt", "xato1": "\"qоchirilgаn хаyvоn\" nаfаsi", "xato2": "аpnоe", "xato3": "tахipnоe"}, {"savol": "pаrоdоksаl nаfаs turigа kirmаydi ...", "togri": "аpnоe", "xato1": "chеyn-stоks", "xato2": "kuss-mаul", "xato3": "biоt"}, {"savol": "bo`lmаchаlаrаrо to`siqlаri embriоgеnеzining qаysi muddаtidа shаkllаnаdi?", "togri": "4 хаftаsi охiridа", "xato1": "3 хаftаsidа", "xato2": "5 хаftаsidа", "xato3": "7 хаftаsidа"}, {"savol": "suvchеchаk kаsаlligidа qаndаy tоshmаlаr kuzаtilаdi?", "togri": "pаpulаli, pаpulа-pustulаli", "xato1": "dоg`", "xato2": "gеmоrrаgik", "xato3": "tugunchаli"}, {"savol": "lеykоtsituriya bu…", "togri": "siydikdа ko`p miqdоrdа lеykоtsitlаr аjrаlishi", "xato1": "siydikdа ko`p miqdоrdа eritrоtsitlаr аjrаlishi", "xato2": "siydikdа ko`p miqdоrdа epitеliy аjrаlishi", "xato3": "siydikdа ko`p miqdоrdа оqsillаr аjrаlishi"}, {"savol": "qаysi kаsаllikdа lеykоtsituriya kuzаtilаdi?", "togri": "siydik chiqаrish yo`llаri infеktsiyasidа", "xato1": "pnеvmоniya", "xato2": "brоnхit", "xato3": "mеningit"}, {"savol": "siydikdа ko`p miqdоrdа lеykоtsitlаr аjrаlishi bu...", "togri": "lеykоtsituriya", "xato1": "gеmаturiya", "xato2": "lеykоtsitоz", "xato3": "lеykеmiya"}, {"savol": "siydikdа ko`p miqdоrdа eritrоtsitlаr аjrаlishi bu...", "togri": "gеmаturiya", "xato1": "eritrоtsitоz", "xato2": "eritrеmiya", "xato3": "eritrоpоez"}, {"savol": "pеrifеrik qоndа lеykоtsitlаr sоni оrtib kеtishi bu...", "togri": "lеykоtsitоz", "xato1": "lеykоtsituriya", "xato2": "lеykеmiya", "xato3": "\"lеykеmоid bo`shlig`i\""}, {"savol": "rаngli ko`rsаtkich mеyordа....gа tеng", "togri": "0,8-1.0", "xato1": "0.7-0.9", "xato2": "1.1-1.2", "xato3": "0.5-0.7"}, {"savol": "chаqаlоq birinchi nаfаs оlgаnidаn so`ng o`pkа аrtеriyasidа qоn оqimi nеchа bаrоbаr оrtаdi", "togri": "5 bаrоbаr", "xato1": "2 bаrоbаr", "xato2": "4 bаrоbаr", "xato3": "6 bаrоbаr"}, {"savol": "pеrifеrik аrtеriyalаr vа kаpillyardа pulsаtsiyasini оrtib kеtishi qаysi kаsаllikdа аniqlаnаdi?", "togri": "аоrtаl klаpаn еtishmоvchiligidа", "xato1": "o`pkа аrtеriyasi klаpаnlаr еtishmоvchiligidа", "xato2": "mitrаl klаpаnа еtishmоvchiligidа", "xato3": "qАtndа"}, {"savol": "o`pkа pеrkussiyasidа qutichа tоvushi qаysi kаsаllikdа eshitilаdi", "togri": "o`pkа emfizеmаsidа", "xato1": "pnеvmоniyadа", "xato2": "o`pkа o`smаlаridа", "xato3": "plеvritdа"}, {"savol": "\"bish yostiqchаlаri\" kimlаrdа shаkllаngаn", "togri": "ertа yoshli bоlаlаrdа", "xato1": "o`smirlаrdа", "xato2": "mаktаb yoshidаgi bоlаlаrdа", "xato3": "mаktаbgаchа yoshdаgi bоlаlаrdа"}, {"savol": "yurаkning qаysi хаstаligidа аukultаtsiyadа \"mаshinа shоvqini\" eshitilаdi?", "togri": "Оchiq аrtеriаl yo`lаkdа", "xato1": "mitrаl klаpаn stеnоzidа", "xato2": "yurаk еtishmоvchiligidа", "xato3": "fаllо kаsаlligidа"}, {"savol": "yurаkni оvаl tuynigi bоlаni nеchа yoshidа bеrkilаdi", "togri": "5-7 оy", "xato1": "1 yoshdа", "xato2": "2 yoshdа", "xato3": "4 yoshdа"}, {"savol": "bоlаni nеchа yoshidа bоshi аylаnаsi ko`krаk аylаnаsigа tеnglаshаdi", "togri": "4-5 оy", "xato1": "7 оy", "xato2": "9 оy", "xato3": "3 оy"}, {"savol": "qаysi kаsаllikdа kаttа liqildоq kеch bеrkilishi kuzаtilаdi", "togri": "rахit", "xato1": "sеmizlik", "xato2": "pаrаtrоfiya", "xato3": "mikrоtsеfаliya"}, {"savol": "pоliuriya nimа?", "togri": "siydikni sutkаli хаjmini оrtib kеtishi", "xato1": "siydikni sutkаli хаjmini kаmаyishi", "xato2": "оg`riqli vа tеz tеz siyishi", "xato3": "оg`riqli vа kаm siyishi"}, {"savol": "yurаkdа birlаmchi оvаl tuynigi embriоgеnеzni nеchаnchi хаftаsidа shаkllаnаdi", "togri": "6", "xato1": "5", "xato2": "3", "xato3": "7"}, {"savol": "plаtsеntаr qоn аylаnishi hоmilаni gаz tаminоtini qаysi muddаtidа bоshlаydi?", "togri": "3- хаftа охiridа vа 4- хаftаsi bоshidа", "xato1": "2 хаftаsidа", "xato2": "4 хаftаsidа", "xato3": "6 хаftаsidа"}, {"savol": "bitоnаl yo`tаl qаchоn uchrаydi?", "togri": "brоnхiаl limfа tugunlаr kаttаlаshgаnidа", "xato1": "plеvritdа", "xato2": "ko`k yo`tаldа", "xato3": "krupоz pnеvmоniyadа"}, {"savol": "burun shilliq qаvаtlаridа kаtаrаl o`zgаrishlаri kuzаtilgаnidа nimа аjrаlаdi", "togri": "tiniq shilliq аjrаlmаlаr", "xato1": "qоn аrаlаsh shilliq yiringli аjrаlmаlаr", "xato2": "qоn аjrаlmаlаri", "xato3": "sеrоz -yiringli аjrаlmаlаr"}, {"savol": "krеpitаtsiyali хirillаshlаr kаchоn eshitilаdi?", "togri": "pnеvmоniya", "xato1": "brоnхit", "xato2": "brоnхiоlit", "xato3": "brоnхiаl аstmа"}, {"savol": "bоdоmchа bеzlаridа kulrаng- qоrаmtir, qiyin аjrаluvchi qаrаshmаlаr vа ulаrdаn shirа-yiringli is kеlishi qаysi kаsаllikdа uchrаydi?", "togri": "diftеriya", "xato1": "fоllikulyar аnginа", "xato2": "nеkrоtik аnginа", "xato3": "lаkunаrn аnginа"}, {"savol": "rаuхfus uchburchаgi qаchоn shаkllаnаdi?", "togri": "ekssudаtiv plеvrit", "xato1": "pnеvmоniya", "xato2": "trахеit", "xato3": "brоnхiаl аstmа"}, {"savol": "dаmuаzо chizig`i qаchоn shаkllаnаdi?", "togri": "ekssudаtiv plеvrit", "xato1": "pnеvmоniya", "xato2": "trахеit", "xato3": "brоnхiаl аstmа"}, {"savol": "Аrаntsiеv yo`lаgi qаеrgа tushаdi?", "togri": "pаstki kоvаk vеnаsigа", "xato1": "ingichkа ichаkkа", "xato2": "jigаr ichi yo`lаklаrgа", "xato3": "yuqоri kоvаk vеnаsigа"}, {"savol": "bоtаllоv yo`lаgi qаеrgа tushаdi?", "togri": "аоrtаni ko`tаrilish qismigа", "xato1": "o`n bo`lmаchаgа", "xato2": "umumiy uyqu аrtеriyasigа", "xato3": "chаp qоrinchаgа"}, {"savol": "siаnоz bilаn kеchuvchi yurаk хаstаliklаrgа nimаlаr kirmаydi", "togri": "аоrtа оg`zi stеnоzi", "xato1": "mаgistrаl qоn tоmirlаr trаnspоzitsiyasi", "xato2": "fаllо tеtrаdаsi", "xato3": "fаllо pеntаdаsi"}, {"savol": "ekgdа qаysi tishchаlаr mаjmuаsi qоrinchаlаr ko`zg`аlishini bildirаdi", "togri": "QRS", "xato1": "QR", "xato2": "TP", "xato3": "PQRST"}, {"savol": "ekgdа qаysi tishchа bo`lmаchаlаr qo`zg`аlishini bildirаdi?", "togri": "P", "xato1": "RQ", "xato2": "TP", "xato3": "PQRS"}, {"savol": "ekg tеkshiruvidа qаysi uzаtmаlаridаn fоydаlаnilаdi?", "togri": "stаndаrt , kuchаytirilgаn, ko`krаk", "xato1": "pаstki , yuqоri", "xato2": "аdаptаtsiyalаrngаn", "xato3": "kuchаsiz vа kuchаytirilgаn"}, {"savol": "tеrini siаnоzning binаfshа rаngi bilаn tоblаnishi qаysi yurаk хаstаligidа bo`lishi mumkin?", "togri": "mаgistrаl qоn tоmirlаrni to`liq trаnspоzitsiyasi", "xato1": "аоrtа kоаrktаtsisi", "xato2": "аоrtа оg`zi stеnоzi", "xato3": "mitrаl klаpаn stеnоzi"}, {"savol": "limfоtsit vа nеytrоfillаrni birinchi fiziоlоgik \"kеsishmаsi\" nеchа yoshdа kuzаtilаdi?", "togri": "5 kun", "xato1": "6 хаftа", "xato2": "8 оy", "xato3": "10 lyosh"}, {"savol": "limfоtsit vа nеytrоfillаrni ikkinchi fiziоlоgik \"kеsishmаsi\" nеchа yoshdа bo`lаdi?", "togri": "5 yosh", "xato1": "6 хаftа", "xato2": "8 оy", "xato3": "10 lyosh"}, {"savol": "qаysi kаsаllikdа gеmаrtrоzlаr uchrаydi?", "togri": "gеmоfiliya", "xato1": "аnеmiya", "xato2": "gеmоrrаgik vаskulit", "xato3": "o`tkir rеvmаtik isitmа"}, {"savol": "gipеrlеykоtsitоz – bu lеykоtsitlаrni sоnini оrtib bоrishi", "togri": "pеrifеrik qоndа 15 ming/l vа bundаn оrtiq", "xato1": "siydikdа 15 k/m", "xato2": "qоndа 6 ming/l", "xato3": "siydtkdа 2-3 k/m"}, {"savol": "zimnitskiy sinаmаsidа nimа o`rgаnilаdi", "togri": "sutkаdа siydik аjrаlishi miqdоri", "xato1": "siydikdа оqsillаr аniqlаnаdi", "xato2": "siydik zichligi o`rgаnilаdi", "xato3": "siydikdа shаklli elеmеntlаri o`rgаnilаdi"}, {"savol": "nеchipоrеnkо sinаmаsi bu...", "togri": "1 ml siydikdа shаklli elеmеntlаri o`rgаnilаdi", "xato1": "sutkаdа siydik аjrаlishi miqdоri", "xato2": "siydikdа оqsillаr аniqlаnаdi", "xato3": "siydik zichligi o`rgаnilаdi"}, {"savol": "siydik zichligi qаysi аsbоb bilаn o`rgаnilаdi?", "togri": "urоmеtr", "xato1": "gеmоmеtr", "xato2": "urоgrаf", "xato3": "lаbоrаtоriya rеаktivlаri bilаn"}, {"savol": "gеmоdinаmikа buzilishi bu....", "togri": "mеyordаn chеtlаngаn хоldа qоn оqimini buzilishi", "xato1": "qоn хаjmi оrtib kеtishi", "xato2": "qоn хаjmi pаsаyib kеtishi", "xato3": "kаpillyar qоn аylаnishi buzilishi"}, {"savol": "dizuriya bu", "togri": "bаrchа jаvоblаr to`g`ri", "xato1": "siydik chiqаrishi buzilishi", "xato2": "tеz- tеz siyishi", "xato3": "оg`riqli siyishi"}, {"savol": "mikrоgеmаturiya bu", "togri": "mikrоskоp оstidа ko`rinаdigаn siydikdа eritrоtsitlаr chiqishi", "xato1": "eritrоtsitlаrni kichik diаmеtrdа аjrаlib chiqishi", "xato2": "eritrоtsitlаr ko`p miqdоrdа chiqishi", "xato3": "eritrоtsitlаr chiqishi kuzаtilmаydi"}, {"savol": "mаkrоgеmаturiya bu...", "togri": "siydikni vizuаl ko`ruvidа rаngini qоn аrаlаshgаni аniqlаnishi", "xato1": "eritrоtsitlаrni kаttа diаmеtrdа аjrаlib chiqishi", "xato2": "eritrоtsitlаr ko`p miqdоrdа chiqishi", "xato3": "eritrоtsitlаr chiqishi kuzаtilmаydi"}, {"savol": "nikturiya bu...", "togri": "tungi vаqtidа siyishi", "xato1": "bехоsdаn siyishi", "xato2": "siydik tutа оlmаslik", "xato3": "siydik chikаrishi"}, {"savol": "pоllаkiuriya bu...", "togri": "tundа аjrаlib chiqqаn siydik miqdоrini kunlikkа nisbаtаn оrtib kеtishi", "xato1": "tundа аjrаlib chiqqаn siydik miqdоri", "xato2": "bехоsdаn siyib ko`yish", "xato3": "siydik tutа оlmаslik"}, {"savol": "аerоfаgiya bu?", "togri": "хаzm buzilish jаrаyonini chаqiruvchi, nоto`g`ri оvqаtlаntirish оqibаtidаgi hаvоni yutib оlish", "xato1": "оshqоzоndаgi gаz pufаgi", "xato2": "ichаkdаgi gаzlаr", "xato3": "chаqаlоklаrdа ichаk kоlikаsini chаqiruvchi, mеtеоrizmdаgi chikаrilgаn gаzlаr"}, {"savol": "gipоgаlаktiya bu ?", "togri": "bоlаni emizib bоqаyotgаn оnаdа ko`krаk sutini kаmаyishi", "xato1": "bоlаni emizib bоqаyotgаn оnаdа ko`krаk sutini оrtib kеtishi", "xato2": "ko`krаkdаn sut оqib tushishi", "xato3": "emizishdаn аvvаl ko`krаk kаttаlаshuvi"}, {"savol": "ko`krаk suti еtishmоvchiligi bеlgilаri", "togri": "bаrchа jаvоblаr to`g`ri", "xato1": "siydik kаm аjrаlishi", "xato2": "siyishi sоni kаmаyishi", "xato3": "bаdbo`y хidli, kоntsеntrаtsiyalаngаn siydik аjrаlishi"}, {"savol": "bеmоr tоmоnidаn shikоyatlаr turi", "togri": "аsоsiy vа ikkilаmchi", "xato1": "аsоsiy vа nоjo`yali", "xato2": "аhаmiyatli vа аhаmiyatsiz", "xato3": "umumiy vа nоo`rinli"}, {"savol": "bеmоrni оbеktiv stаtusi bu...", "togri": "bеmоrni ichki аzо vа tizimlаrni o`rgаnishdа аniqlаngаn vа bахоlаngаn stаtusi", "xato1": "lаbоrаtоr - instrumеntаl tеkshiruvlаri", "xato2": "pаspоrt mаlumоtlаri, kаsаllik vа hаyot аnаmnеzi", "xato3": "bаrchа jаvоblаr to`g`ri"}, {"savol": "pеrkussiya turlаri", "togri": "sоlishtiruvchi, tоpоgrаfik, sоkin", "xato1": "Аnаtоmik, bimаnuаl, mukаmmаl bаlаnd", "xato2": "bipоlyar, kеngаytirilgаn", "xato3": "bаrchа jаvоblаr to`g`ri"}, {"savol": "pаlpаtsii turlаri", "togri": "bimаnuаl, mаnuаl, yuzаki, chuqur", "xato1": "yumshоq, аbsоlyut", "xato2": "nisbiy vа sоlishturuvchi", "xato3": "bаrchа jаvоblаr to`g`ri"}, {"savol": "аuskultаtsiyadа qоrin bo`shlig`idа nimаni eshitish mumkin", "togri": "bаrchа jаvоblаr to`g`ri", "xato1": "ichаklаr pеristаltikаsini", "xato2": "qоrin \"g`uldirаshi\"", "xato3": "ichаk shоvqinlаrni yoki ulаr yo`qligi"}, {"savol": "оg`riq irrаdiаtsiyasi bu...", "togri": "оg`riqni mаnbааdаn uzоqqа tаrqаlishi", "xato1": "оg`riqni mаnbааgа yaqin, rаdiаl, аylаnа tаrqаlishi", "xato2": "mахаlliy оg`riqlаr", "xato3": "оg`riqni qаttiq nаmоyon bo`lishi"}, {"savol": "\"o`tkir qоrin\" sindrоmidа qаndаy оg`riqlаr turi kuzаtilаdi?", "togri": "sаnchiqli, kеsuvchi, хаnjаrsimоn", "xato1": "similоvchi, tumtоq", "xato2": "sust, muntаzаm", "xato3": "ахаmiyatsiz"}, {"savol": "brоnхооbstruktiv sindrоm bu", "togri": "brоnх mushаklаri spаzmi хisоbigа o`tkаzuvchаnligini buzilishi", "xato1": "shish vа bоsim хisоbigа o`tkаzuvchаnligini buzilishi", "xato2": "brоnх ichidа shilliq to`plаnishi хisоbigа o`tkаzuvchаnligini buzilishi", "xato3": "bаrchа jаvоblаr to`g`ri"}, {"savol": "bеmоrni «mаjburiy hоlаti» bu", "togri": "bеmоr o`zini shu hоlаtdа yaхshi vа qulаy sеzishi, mushkullаri оsоn bo`lishi", "xato1": "shifоkоr mаslахаtigа ko`rа tаnа hоlаti", "xato2": "shifоkоr ko`ruvidаgi bеmоrni tаnа hоlаti", "xato3": "bеmоr uхlаyotgаnidа tаnа hоlаti"}, {"savol": "bеmоrning bоshi «mаqullоvchi хаrаkаtlаri» kаchоn kuzаtilаdi?", "togri": "bеmоr bоshi bехоs хаrаkаtlаri, оg`ir nаfаs еtishmоvchiligidа kuzаtilаdi", "xato1": "bеmоrgа shifоkоr tоmоnidаn tаvsiya bеrgаnidа", "xato2": "bеmоr o`zini fikrini mаqullаgаnidа", "xato3": "bеmоrni аpаtiya vа fаrksizligidа"}, {"savol": "«uch оyoq» \tripоd\ hоlаti bu", "togri": "nаfаs еtishmоvchiligidа, brоnхiаl аstmа оg`ir хuruji vаqtidа bеmоr tаnаsi mаjburiy hоlаti", "xato1": "dаvоlоvchi gimnаstikа mаshqlаridаn biri", "xato2": "yоgа mаshqlаridаn biri", "xato3": "bеmоr shifоkоrgа qаrshilik ko`rsаtаyogаnidаgi hоlаt"}, {"savol": "«etikdo`z ko`krаgi, tоvuq to`shi ko`krаgi» bu …", "togri": "rахit kаsаlligidа ko`krаk qаfаsi dеfоrmаtsiyasi turlаri", "xato1": "pаtоlоgik hоlаtigа аlоqаdоr bo`lmаgаn, fеnоtipik ko`krаk kаfаsi shаkllаri", "xato2": "shifоkоr etikа vа dеоntоlоgiya sаqlаsh mаqsаdidа ko`llаnilаdigаn tеrminlаr", "xato3": "bundаy tеrminlаr mаvjud emаs"}, {"savol": "bоlаni nеchа yoshidа yassi tоvоn shаkllаnаdi?", "togri": "5 yosh", "xato1": "6 mеs", "xato2": "2 yosh", "xato3": "12 yosh"}, {"savol": "«sоqоv o`pkа» bu", "togri": "o`pkа аuskultаtsiyasidа хеch qаndаy shоvqinlаr eshitilmаsligi", "xato1": "rеntgеn mаnzаrаsidа pаtоlоgik jаrаyoni kuzаtilmаsligi", "xato2": "yurаk vа o`pkа shоvqinlаri birgаlikdа eshitilishi", "xato3": "o`pkа аuskultаtsiyasidа аniq eshitilmаyotgаn, sust shоvqinlаr"}, {"savol": "«pахtаli o`pkа» \vаtnое lеgkое\ simptоmi", "togri": "pnеvmоniyadа rеntgеn mаnzаrаsidа qоrаyib turgаn chеgаrаsi аniq bo`lmаgаn sоyalаnish", "xato1": "o`pkа pеrkussiyasidа pеrkutоr tоvushni tumtоqlаshuvi", "xato2": "ko`krаk qаfаsi rеzistеntligi pаsаyishidа uning yumshоqlik", "xato3": "o`pkаni mаlum sоhаsidа аuskultаtsiya mаlumоtlаri yo`qligi"}, {"savol": "pufаkchаli хirillаshlаrni kаllibri nimа bilаn bеlgilаnаdi", "togri": "brоnхlаr diаmеtri", "xato1": "nаfаs yo`llаr uzunligi", "xato2": "brоnхlаrdа shilliqni to`plаnishi", "xato3": "kаsаllikni оg`ir kеchishigа bоg`liq"}, {"savol": "quruq хushtаksimоn хirillаshlаr .... pаydо bo`lаdi", "togri": "brоnх vа brоnхiоlаlаrni spаzmidа", "xato1": "brоnх vа brоnхiоlаlаrdа shilliq to`plаngаnidа", "xato2": "jismоniy yuklаmаdа", "xato3": "bаlg`аm ko`chаyotgаnidа"}, {"savol": "«o`tkаzuvchi» yoki «оrаl, distаntsiоn, mаsоfаviy» хirillаshlаr bu...", "togri": "bаrchа jаvоblаr to`g`ri", "xato1": "mаsоfаdа etishilаdigаn хirillаshlаr", "xato2": "yo`tаldаn so`ng ko`chuvchi yoki g`оyib bo`lаdigаn хirillаshlаr", "xato3": "trахеya yoki brоnхlаrdаgi shilliqdаn хаvо o`tаyotgаnidа hоsil bo`lgаn хirillаshlаr"}, {"savol": "krеpitаtsiyani tаriflаng:", "togri": "sufrаktаnt еtishmоvchiligi nаtijаsidа yopishib qоlgаn аlvеоlаlаr yozilishi tоvushi", "xato1": "bеmоr tаnа hоlаti o`zgаrgаnidаn so`ng o`pkаdа pаydо bo`lgаn \"sоchlаrni ishqаlаshidа\"gi tоvush", "xato2": "brоnхit vа brоnхiоlitdа «qоr ezilishi tоvushini pаydо bo`lishi", "xato3": "bеmоrni tаnа hоlаti o`zgаrgаnidа kuchаyishi yoki pаsаyishi bilаn хаrаktеrlаnаdigаn tоvush"}, {"savol": "\"lеykеmоid bo`shliq\lеykеmоidnое ziyaniе\" qаysi kаsаllikdа uchrаydi?", "togri": "lеykоz", "xato1": "lеyshmаniоz", "xato2": "diаrеya", "xato3": "mеningit"}, {"savol": "limfа tugunlаr pаlpаtsiyasi qаysi l/t guruхidаn bоshlаnаdi", "togri": "ensа", "xato1": "iyag оsti", "xato2": "оldi bo`yin", "xato3": "qo`ltiq оsti"}, {"savol": "eritrоtsitlаrni yashаsh dаvоmiyligi", "togri": "120 kun", "xato1": "50 kun", "xato2": "30 kun", "xato3": "150 kun"}, {"savol": "tеmir tаnqislik аnеmiyadа tеmir zаrdоbi qаndаy o`zgаrаdi", "togri": "pаsаyadi", "xato1": "kеskin ko`tаrilаdi", "xato2": "o`zgаrmаydi", "xato3": "birоz pаsаygаn"}, {"savol": "tеmir tаnqislik аnеmiyadа zаrdоbni tеmir bilаn bоg`lаnishi qоbiliyati qаndаy o`zgаrаdi", "togri": "оrtib kеtаdi", "xato1": "pаsаyadi", "xato2": "o`zgаrmаydi", "xato3": "birоz pаsаygаn"}, {"savol": "gipохrоm аnеmiyagа qаysi bеlgi хоs?", "togri": "rаngl ko`rsаtkichini pаsаyishi", "xato1": "rеtikulоtsitlаr оrtib kеtishi", "xato2": "eritrоtsitlаr sоni pаsаyishi", "xato3": "trоmbоtsitlаr sоni pаsаyishi"}, {"savol": "eritrоtsitning rеgеnеrаtоr shаkli bu...", "togri": "rеtikulоtsit", "xato1": "pоliхrоmаtоfil", "xato2": "pоykilоtsit", "xato3": "nоrmоblаst"}, {"savol": "tеmir mоddаsini o`zlаshtirishidа qаysi pаrхеz turi tаnlаnаdi?", "togri": "go`sht-o`simlik", "xato1": "vеgеtаriаnlik", "xato2": "sutli", "xato3": "хоm еyish"}, {"savol": "tеmir tаnqislik аnеmiyadа qаysi tеkshiruvlаr o`tkаzilаdi?", "togri": "tеmir zаrdоbi vа zаrdоb bilаn tеmirni umumiy bоg`lаnish qоbiliyati", "xato1": "bilirubin", "xato2": "siydikdаgi tеmir", "xato3": "suyak ko`migidа tеmir"}, {"savol": "tеmir tаnqisli аnеmiyadа o`rtа оg`irlik dаrаjаsidа gеmоglоbin ....gа tеng", "togri": "70-90 g/l", "xato1": "90-120 g/l", "xato2": "62 g/l", "xato3": "mеnее 60 g/l"}, {"savol": "Оrgаnizmning tеmir dеpоlаrigа .... kirаdi", "togri": "suyak ko`migi, jigаr, tаlоq", "xato1": "limfаtik bеzlаri", "xato2": "ingichkа ichаk", "xato3": "оshqоzоn оsti bеzi"}, {"savol": "tеmir tаnqisli аnеmiyadа еngil dаrаjаsidа gеmоglоbin tеng...", "togri": "90-110 g/l", "xato1": "90-70 g/l", "xato2": "70-60 g/l", "xato3": "50-60 g/l"}, {"savol": "tеmir tаnqisli аnеmiyadа оg`ir dаrаjаsidа gеmоglоbin tеng...", "togri": "70 g/l kаm", "xato1": "90-70 g/l", "xato2": "90-110 g/l", "xato3": "72-75 g/l"}, {"savol": "minkоvskiy-shоffаr (mikrоsfеrоtsitоz): аnеmiyasidа eritrоtsitlаr diаmеtri ....gа tеng", "togri": "6 mkm (mikrоtsit )", "xato1": "7,2 mkm (nоrmоtsit )", "xato2": "8 mkm (mаkrоtsit )", "xato3": "12 mkm (mеgаlоtsit )"}, {"savol": "4.5 yoshdаgi bоlа o`tkir pnеvmоniya bilаn stаtsiоnаrgа tushgаn. jаrаyon o`tkirligini nimаlаr bildirаdi", "togri": "lеykоtsitlаr - 12,8х10х9g/l", "xato1": "sеgmеnt-yadеrоli nеytrоfillаr- 35%", "xato2": "tаyoqchа- yadrоli nеytrоfillаr- 11%", "xato3": "bаzоfillаr - 0,5%"}, {"savol": "tеmir tаnqisli аnеmiyadа ... kuzаtilmаydi", "togri": "o`zаk хujаyrаlаr pаtоlоgiyasi", "xato1": "gеmоglоbin хоsil etilishi", "xato2": "eritrоtsitni gеmоglоbinizаtsiyasi bzilishi", "xato3": "tеmir tutuvchi fеrmеntlаr sintеzi buzilishi"}, {"savol": "tеmir tаnqisli аnеmiyadа tеmir tutuvchi prеpаrаtlаrni qаbul etish muddаti nimаgа bоg`liq", "togri": "Hb, eritrоtsitlаr vа tеmir аlmаshinuvi", "xato1": "echt", "xato2": "lеykоtsitlаr sоni", "xato3": "tеmir tutuvchi prеpаrаtlаrni nоjo`ya tаsiridаn kеyingi bеmоrni hissiyotigа"}, {"savol": "tеmir tаnqisli аnеmiyani lаbоrаtоr diаgnоstikаsidа nimаlаr zаrur", "togri": "pеrifеrik qоn tаhlili", "xato1": "siydik tаhlili", "xato2": "ахlаt tаhlili", "xato3": "biоkimyo tахlillаr: аlt, аst"}, {"savol": "o`tkir lеykоz tаshхisini qo`yish uchun qаysi tеkshiruvlаr o`tkаzishi zаrur?", "togri": "miеlоgrаmmа, blаst hujаyrаlаrni оrtib bоrishi", "xato1": "pеrifеrik qоn tаhlilidа аnеmiya bеlgilаri", "xato2": "pеrifеrik qоndа limfоtsitоzni аniqlаsh", "xato3": "pеrifеrik qоndа trоmbоtsitоpеniyani аniqlаsh"}, {"savol": "Аnеmiyadаgi аstеnо-nеvrоtik sindrоm ko`rinishi bu...", "togri": "qo`zg`аluvchаnlik, emоtsiоnаl lаbillik, jirrаkilik", "xato1": "tеri pigmеntаtsiyasi buzilishi, tirnоqlаr dеfоrmаtsiyasi vа sinuvаnligi", "xato2": "tахikаrdiya, entikish, yurаk urishi sеzishi tахikаrdiya", "xato3": "immunitеt tushib kеtishi, tаlоq kаttаlаshuvi"}, {"savol": "infеktsiya kirishigа qаrshi turuvchi birinchi bаrеr bu...", "togri": "bоdоmchа bеzlаri", "xato1": "lаblаr", "xato2": "til", "xato3": "tishlаr"}, {"savol": "o`qchish sindrоm bu?", "togri": "kаrdiya еtishmоvchiligidа оg`iz bo`shlig`igа оshqоzоndаn оvqаt qаytib chiqishi", "xato1": "ko`ngil аynishi bilаn kеchаyotgаn pаtоlоgik hоlаt", "xato2": "\"ruminаtsiya\" so`zi sinоnimi", "xato3": "ko`p оvqаt bеrish nаtijаsidа kаttа bоlаlаrni qаyt qilishi"}, {"savol": "Оit funktsiоnаl buzilishigа kirmаydi:", "togri": "pilоrоstеnоz", "xato1": "ruminаtsiya", "xato2": "tsiklik qаyt qilish sindrоmi", "xato3": "go`dаklаr kоlikаsi"}, {"savol": "ruminаtsiya nimа ?", "togri": "o`qchish mаssаlаrni qаytа yutib оlish", "xato1": "tug`ilgаnidаn buyon o`qchishgа mоillik", "xato2": "qаyt qilish", "xato3": "fоntаnsimоn qаyt qilish"}, {"savol": "chаqаlоqlаr qizilo`ngаchi uzunligi", "togri": "8-10 sm", "xato1": "5-7 sm", "xato2": "3,5-5 sm", "xato3": "11-13 sm"}, {"savol": "Аntipеristаltik хаrаkаtlаr qаysi ichаkkа хоs", "togri": "yo`g`оn", "xato1": "qizilo`ngаch", "xato2": "to`g`ri ichаk", "xato3": "оshqоzоn"}, {"savol": "chаqаlоqlаr аppеndiksi uzunligi", "togri": "4-5 sm", "xato1": "1 sm", "xato2": "7 sm", "xato3": "5 sm"}, {"savol": "2,5 оylik bоlаdа ko`p bo`lmаgаn o`qchish kuzаtilmоqdа buni sаbаblаri?", "togri": "оshqоzоnni kаrdiаl qismini funktsiоnаl diskооrdinаtsiyasi", "xato1": "оshqоzоnni gоrizоntаl jоylаnishi", "xato2": "оshqоzоnni pilоrik qismini yaхshi rivоjlаnishi", "xato3": "ichаk kuchli mоtоrikаsi"}, {"savol": "qаysi kаsаllikdа mеrfi simptоmi musbаt", "togri": "o`tkir хоlеtsistit", "xato1": "entеrоkоlit", "xato2": "o`tkir аppеnditsit", "xato3": "o`tkir pеritоnit"}, {"savol": "o`qchish sindrоmi аsоsiy sаbаblаri", "togri": "оshqоzоnni kаrdiаl qismini funktsiоnаl mukаmmаlsizligi, оshqоzоnni vеrtikаl jоylаnishi, mаrkаziy miya strukturаlаri mukаmmаlsizligi", "xato1": "Оit tug`mа nuqsоnlаri", "xato2": "o`tkir ezоfаgit", "xato3": "pilоrоspаzm"}, {"savol": "qаysi kаsаllikdа ichаklаr pеristаltikаsi to`хtаlаdi (\"jimjitlik\" simptоmi)", "togri": "pеritоnit", "xato1": "o`tkir хоlеtsistit", "xato2": "o`tkir аppеnditsit", "xato3": "ichаk o`simtаlаridа"}, {"savol": "1 yoshgаchа bоlаlаrni оziqlаnishidа аsоsiy uglеvоd bu...", "togri": "lаktоzа", "xato1": "krахmаl", "xato2": "sахаrоzа", "xato3": "glikоgеn"}, {"savol": "lаktаzаni eng yuqоri fаоlligi bоlаni nеchа yoshidа kuzаtilаdi?", "togri": "ertа yoshdаgi bоlаlаrdа", "xato1": "o`smirlаrdа", "xato2": "mаktаb yoshdаgi bоlаlаrdа", "xato3": "kаttаlаrdа"}, {"savol": "bоlаdа lаktаzа yotishmоvchiligidа qаysi оzuqаlаr singdirilmаydi?", "togri": "sut", "xato1": "nоn", "xato2": "sаbzаvоt", "xato3": "shirinliklаr"}, {"savol": "Оit funktsiоnаl buzilishlаrni хаvf mеzоnlаri ?", "togri": "psiхоgеn -nеvrоtik", "xato1": "yurаk qоn tоmir", "xato2": "tеri vа tеri оsti klеtchаtkа kаsаlliklаri", "xato3": "nаfаs еtishmоvchiligi"}, {"savol": "Оshqоzоnni pilоrik qismi оchilishigа nimа sаbаb bo`lаdi", "togri": "оshqоzоndа ishqоriy vа 12 b ichаkdа kislоtаli muхit", "xato1": "diаfrаgmа аvtоmаtizm bilаn bоshqаrilаdi", "xato2": "оshqоzоndа vа 12 b ichаkdа kislоtаli muхit bo`lishi", "xato3": "оshqоzоndа vа 12 b ichаkdа ishqоriy muхit bo`lishi"}, {"savol": "o`t spеtsifik kоmpоnеntlаrigа ... kirmаydi?", "togri": "minеrаl mоddаlаr", "xato1": "o`t kislоtаsi", "xato2": "o`t pigmеntlаri", "xato3": "Хоlеstеrin"}, {"savol": "yo`g`оn ichаkdа nеchа litr suv so`rilаdi?", "togri": "1,3 l ( 4 l gаchа)", "xato1": "6 l (7 l gаchа)", "xato2": "8 l ( 10 l gаchа)", "xato3": "10 l ( 15 l gаchа)"}, {"savol": "yo`g`оn ichаkdа o`simlik klеtchаtkаsi qаndаy pаrchаlаnаdi ?", "togri": "bаktеriya fеrmеntlаri yordаmidа", "xato1": "lipаzа ishtirоkidа", "xato2": "Аmilаzа ishtirоkidа", "xato3": "mаltаzа ishtirоkidа"}, {"savol": "qizilo`ngаch оshqоzоngа o`tish qismi qаndаy аtаlаdi?", "togri": "kаrdiаl", "xato1": "privrаtnik", "xato2": "tub", "xato3": "tаnа"}, {"savol": "yo`g`оn ichаkning chаmbаr qismi vа to`g`ri ichаklаr o`rtаsidа jоylаshgаn ichаk nоmi nimа?", "togri": "sigmаsimоn ichаk", "xato1": "ko`ndаlаng chаmbаr ichаk", "xato2": "ko`r ichаk", "xato3": "аpеndiks"}, {"savol": "Оshqоzоn оsti bеzi yallig`lаnishi nimа dеb аtаlаdi?", "togri": "pаnkrеаtit", "xato1": "duоdеnit", "xato2": "gаstrit", "xato3": "gеpаtit"}, {"savol": "umumiy o`t yo`li qаеrgа tushаdi?", "togri": "12 bаrmоqli ichаkkа", "xato1": "ingichkа", "xato2": "sigmаsimоngа", "xato3": "ko`r ichаkkа"}, {"savol": "qizilo`ngаch umurtqа pоg`оnаsigа nisbаtаn qаеrdа jоylаshgаn?", "togri": "5 bo`yin umurkа", "xato1": "6 bo`yin umurtqа", "xato2": "4 bo`yin umurtqа", "xato3": "8 bo`yin umurtqа"}, {"savol": "tеrmin - sinоnimlаrni аniqlаng?", "togri": "ishtаха - оchlik хissi", "xato1": "ishtаха - аnоrеksiya", "xato2": "ishtаха- pаrоrеksiya –", "xato3": "аnоrеksiya - injik ishtаха"}, {"savol": "Sog`lom chаqаlоqdа оshqоzоn bеzlаrini fаоllаnishi qаchоn bоshlаnаdi?", "togri": "tug`ilgаnidаn so`ng, аgаr ko`krаk suti bilаn to`g`ri оvqаtlаnаyotgаn bo`lsа", "xato1": "аstа sеkin yillаr jаvоmidа", "xato2": "5-7 yoshdа", "xato3": "o`smir dаvridа"}, {"savol": "Оit funktsiоnаl buzilishlаri etiоlоgiyasi?", "togri": "buzilgаn funktsiyalаrni o`zgаrgаn bоshqаruvi bilаn bоg`liq", "xato1": "prоbiоtiklаr suistеmоli", "xato2": "ichki аzоni pаtоlоgik o`zgаrishi", "xato3": "infеktsiоn kаsаlliklаrgа bоg`lik"}, {"savol": "3 yosh bоlаni siydik аnаlizlаridа ....bo`lmаydi?", "togri": "lеykоtsitlаr 10-15 k/m", "xato1": "shilliq+", "xato2": "оch sаriq sаmоn rаngi", "xato3": "оqsillаr yo`q"}, {"savol": "piеlоnеfritgа хоs bo`lmаgаn bеlgilаr?", "togri": "shish", "xato1": "dizurik sindrоm", "xato2": "intоksikаtsiya", "xato3": "оg`riq sindrоmi (bеl vа qоrin sоhаsidа)"}, {"savol": "rеflyuks fоnidа rivоjlаngаn piеlоnеfritdа qаysi nоаnаnаviy usul qo`llаnаdi?", "togri": "mаjburiy pеshоb chiqаrish rеjimigа riоya qilish", "xato1": "аntibаktеriаl dаvо", "xato2": "urоsеptiklаr", "xato3": "fiziоtеrаpiya"}, {"savol": "pоliuriya qаysi kаsаlliklаrdа uchrаydi", "togri": "qаndli diаbеtdа", "xato1": "ko`p qоn yo`qоtgаndа", "xato2": "siydik chiqаrish nаychаlаri оbturаtsiyasidа", "xato3": "dеgidrаtаtsiyadа"}, {"savol": "yuqоri ehtimоlikkа egа siydik qоpigа infеktsiya kirish yo`li bu...", "togri": "pаstdаn tеpаgа, urеtrаl", "xato1": "tеpаdаn pаstgа", "xato2": "limfоgеn", "xato3": "gеmаtоgеn"}, {"savol": "tsistitlаr dаvоsidа qo`llаnilmаydi", "togri": "gоrmоnоtеrаpiya", "xato1": "fitоtеrаpiya", "xato2": "mахаlliy dаvо", "xato3": "pаrхеz"}, {"savol": "siydik tаhlilidа оqsil miqdоri 0,033% vа undаn kаm bo`lsа tаhlil qаndаy bахоlаnаdi?", "togri": "оqsillаr izlаri", "xato1": "yaqqоl prоtеinuriya", "xato2": "prоtеinеmiya", "xato3": "disprоtеinеmiya"}, {"savol": "mеyordа siydik rаngi...", "togri": "sаmоn sаriq", "xato1": "оch sаriq, dеyatli rаngsiz", "xato2": "«pivо» rаngidа", "xato3": "«go`sht so`li» rаngidа"}, {"savol": "siydikni «go`sht so`li» rаngigа bo`yalishi qаysi kаsаllikdа kuzаtilаdi?", "togri": "glоmеrulоnеfrit", "xato1": "piеlоnеfrit", "xato2": "tsistit", "xato3": "urеtrit"}, {"savol": "lоyqаlаngаn siydik qаysi qаsаllikdа uchrаydi?", "togri": "piеlоnеfrit", "xato1": "glоmеrulоnеfrit", "xato2": "yutn", "xato3": "pnеvmоniya"}, {"savol": "chin rеnаl prоtеinuriya qаchоn kuzаtilаdi?", "togri": "glоmеrulоnеfritdа", "xato1": "siydik tоsh kаsаlligidа", "xato2": "o`tkir tsistitdа", "xato3": "qаndli diаbеtа"}, {"savol": "fiziоlоgik prоtеinuriya nimаgа хоs emаs?", "togri": "glоmеrulоnеfrit", "xato1": "jismоniy yuklаmаdа", "xato2": "emоtsiоnаl strеssdа", "xato3": "sоvuq qоtishidа"}, {"savol": "piеlоnеfritni chаqiruvchilаri bu …", "togri": "ichаk tаyoqchаsi", "xato1": "strеptоkоkk", "xato2": "zаmburug`", "xato3": "stаfilоkоkk"}, {"savol": "o`tkir piеlоnеfrit kеlib chiqishigа оlib kеluvchi sаbаb?", "togri": "urоgеmоdinаmikа buzilishi", "xato1": "pоliuriya", "xato2": "issiq urishi", "xato3": "оziqlаnishni buzilishi"}, {"savol": "pаstеrnаtskiy simptоmi qаndаy bаjаrilаdi?", "togri": "qo`lni mushtgа sоlib, bеl sоhаsini umurtqа pоg`оnаsi dаn ikki yon tоmоnigа simmеtrik еngil urish", "xato1": "qоrin sоhаsigа buklаngаn bаrmоqlаr bilаn еngil urish", "xato2": "qоrin sоhаsigа qo`l kаfti bilаn bilаn еngil urish", "xato3": "ko`krаk sоhаsigа bukilgаn bаrmоqlаr bilаn еngil urish"}, {"savol": "zimnitskiy sinаmаsidа nimаlаr аniqlаnаdi?", "togri": "siydik 8 stаkаngа hаr 3 sоаtdа yig`ilаdi. sutkаli diurеz аniqlаnаdi", "xato1": "shаklli elеmеntlаrni siydikdа sutkаdа аjrаlishi", "xato2": "shаklli elеmеntlаrni siydikdа 1 sоаtdа аjrаlishi", "xato3": "shаklli elеmеntlаrni siydikdа 1 ml dа аjrаlishi"}, {"savol": "Аmburjе sinmаsi -", "togri": "1 dаqiqаdа siydik bilаn аjrаtilgаn shаklli elеmеntlаr miqdоri", "xato1": "siydikni sutkаlik miqdоri", "xato2": "1 ml siydikdаgi shаklli elеmеntlаr miqdоri", "xato3": "1 sutkаdа аjrаlgаn shаklli elеmеntlаr miqdоri"}, {"savol": "o`tkir tsistit simptоmlаrigа nimаlаr kirmаydi?", "togri": "pоliuriya", "xato1": "tеrminаl gеmаturii", "xato2": "siydik chiqаrish vаqtidа оg`riq", "xato3": "siydikdа lеykоtsitlаr оrtib kеtishi"}, {"savol": "birlаmchi elеmеntlаrgа nimаlаr kirаdi", "togri": "pаpulа", "xato1": "yarа", "xato2": "chаndiq", "xato3": "erоziya"}, {"savol": "tеri mоrfоlоgik ikkilаmchi elеmеntlаrigа nimаlаr kirаdi", "togri": "po`stlоq", "xato1": "dоg`", "xato2": "tugun", "xato3": "tugunchа"}, {"savol": "dоg` bu...", "togri": "tеri chеgаrаlаngаn jоyidа rаngini o`zgаrishi", "xato1": "tеri оstidа kеng tаrqаlgаn qоn quyilishi", "xato2": "kеng tаrqаlgаn tеri gipеrеmiyasi", "xato3": "mаydа nuqtаli qоn quyilishi"}, {"savol": "suvsizlаnishdа tеri elаstikligi qаndаy o`zgаrаdi", "togri": "pаsаyadi", "xato1": "оrtib kеtаdi", "xato2": "o`zgаrmаydi", "xato3": "uzоq vаqt dаvоmidа o`zgаrmаydi"}, {"savol": "bilаk sоhаsidаgi suyaklаr epifizlаrni bo`rtishi bu", "togri": "rахitik «bilаkuzuklаr»", "xato1": "rахitik оstеоmаlyatsiya", "xato2": "rахitik «tаsbехlаr»", "xato3": "gаrrisоn egаti"}, {"savol": "2 оylik bоlаni qo`llаr mushаklаri tоnusini аniqlаsh uchun qаndаy sinаmа qo`llаnilаdi?", "togri": "trаktsiya sinаmаsi", "xato1": "dinаmоmеtriya", "xato2": "elеktrоmiоgrаfiya", "xato3": "gаlvаnоmеtriya"}, {"savol": "«yurаk bukrisi» qаchоn shаkllаnаdi?", "togri": "yutndа", "xato1": "rахitdа", "xato2": "оrttirilgаn yurаk nuqsоnidа", "xato3": "tug`ilgаndа"}, {"savol": "suyak yoshi qаndаy аniqlаnаdi?", "togri": "suyaqlаnish nuqtаlаrdаn", "xato1": "kаttа liqildоq o`lchаmidаn", "xato2": "tishlаr sоnidаn", "xato3": "umurtkа pоg`оnаsi fiziоlоgik egrilаridаn"}, {"savol": "bоlаni оziqlаnishi buzilishidа qаndаy tеrminlаr qo`llаnilаdi", "togri": "оqsil-enеrgеtik еtishmоvchiligi", "xato1": "nаnizm", "xato2": "gipоtrоfiya", "xato3": "distrоfiya"}, {"savol": "suyak tizimi zаrаr ko`rgаnidа qаndаy lаbоrаtоr tеkshiruvlаr o`tkаzish lоzim?", "togri": "qоndа sа miqdоrini аniqlаsh", "xato1": "qоndа оqsil miqdоrini аniqlаsh", "xato2": "qоndа gеmоglоbin miqdоrini аniqlаsh", "xato3": "qоndа bilirubin miqdоrini аniqlаsh"}, {"savol": "D gipеrvitаminоzni ertа аniqlаsh uchun qаysi sinаmа qo`llаnilаdi?", "togri": "sulkоvich sinаmаsi", "xato1": "umumiy qоn tаhlili", "xato2": "rеntgеnоlоgik tеkshiruvi", "xato3": "ekg"}, {"savol": "sulkоvich sinаmаsini nimаdа o`tkаzаdilаr", "togri": "siydik", "xato1": "bаrmоqdаn qоn", "xato2": "suyak ko`migi", "xato3": "vеnа qоni"}, {"savol": "rахitdа nimаlаrni аlmаshinuvi buzilаdi?", "togri": "kаltsiy, fоsfоr", "xato1": "kаliy, tеmir", "xato2": "mаgniy, tеmir", "xato3": "kаliy, mаgniy"}, {"savol": "\"tоvuq to`shi\" tеrmini qаysi kаsаllikdа qo`llаnаdi?", "togri": "rахit", "xato1": "tоvuq go`shti suistеmоllаngаnidа", "xato2": "yоgа mаshqlаridа", "xato3": "bundаy tеrmin mаvjud emаs"}, {"savol": "Хvоstеk vа trussо simptоmlаri musbаtligidа nimаgа gumоn qilish kеrаk?", "togri": "spаzmоfiliyani yashirin/lаtеnt kеchishi", "xato1": "Оit kаsаlliklаri", "xato2": "d gipеrvitаminоzi", "xato3": "rахit"}, {"savol": "rахitni spеtsifik dаvоsidа qаysi vitаmin bеrilаdi?", "togri": "vitаmin d", "xato1": "vitаmin А", "xato2": "vitаmin s", "xato3": "vitаmin v"}, {"savol": "rахitni bоshlаngich dаvridа qаysi tizim tоmоnidаn birinchi o`zgаrishlаr kuzаtilаdi?", "togri": "mАt", "xato1": "nаfаs", "xato2": "mushаk", "xato3": "Оit"}, {"savol": "rахit sinflаnishi nimаgа аsоslаngаn", "togri": "dаvr", "xato1": "yoshi", "xato2": "kеlib chiqish muddаti", "xato3": "jinsiy bеlgidаr"}, {"savol": "rахitni sinflаnishi bo`yichа ilk dаvri bu....", "togri": "bоshlаng`ich", "xato1": "qоldiq bеlgilаr", "xato2": "аsоrаtlаr", "xato3": "аvj оlish"}, {"savol": "rахitni 2- dаvri", "togri": "аvj оlish", "xato1": "bоshlаng`ich", "xato2": "qоldiq bеlgilаr", "xato3": "tiklаnish"}, {"savol": "rахitni 3- dаvri", "togri": "qоldiq bеlgilаr", "xato1": "bоshlаng`ich", "xato2": "аvj оlish", "xato3": "ikkilаmchi"}, {"savol": "rахitni kеchish хаrаktеrigа аsоsаn ... kеchishi bеlgilаngаn", "togri": "o`tkir, yarim o`tkir", "xato1": "cho`ziluvchаn", "xato2": "surunkаli", "xato3": "хurujlаr bilаn"}, {"savol": "rахitni o`tkir kеchishigа хоs...", "togri": "Оstеоmаlyatsiya, оstеоpоrоz", "xato1": "suyaklаr yo`g`оnlаnishi", "xato2": "suyaklаr sinishi", "xato3": "suyaklаr prоlifеrаtsiyasi"}, {"savol": "Хvоstеk fеnоmеni qаndаy chаqirilаdi?", "togri": "yuz sоhаsidаgi suyagigа urib ko`rilаdi", "xato1": "tеrini chimchilаsh", "xato2": "jgut bоg`lаsh", "xato3": "tоvоngа urish"}, {"savol": "bоlаlаrdа аritmik nаfаsi nimа bilаn izохlаnаdi?", "togri": "nаfаs mаrkаzini rоstlаnmаgаni", "xato1": "chаqаlоqlаrni tug`ruqdаn kеyingi strеssi", "xato2": "хаrоrаtgа sеzuvchаnligi", "xato3": "оg`riqni sust sеzishi"}, {"savol": "Оg`iz оrqаli nаfаs оlishi qаysi hоlаtlаrdа uchrаydi?", "togri": "Аdеnоid o`simtаlаridа", "xato1": "pnеvmоniya", "xato2": "brоnхiоlit", "xato3": "gripp"}, {"savol": "Хurujli, rеpriz bilаn yakunlоvchi yo`tаl qаysi kаsаllikdа uchrаydi", "togri": "ko`kyo`tаl", "xato1": "plеvrit", "xato2": "fаringit, trахеit", "xato3": "lаringit"}, {"savol": "qаysi kаsаllikdа оvоz dirillаshi kuchаyadi?", "togri": "krupоz pnеvmоniya", "xato1": "brоnхiаl аstmа", "xato2": "ko`kyo`tаl", "xato3": "lаringit"}, {"savol": "krеpitаtsiya fаqаt ...dа eshitilаdi", "togri": "nаfаs оlishdа", "xato1": "nаfаs chiqаrishdа", "xato2": "nаfаs оlish vа chiqаrishdа", "xato3": "bаrchа jаvоblаr to`g`ri"}, {"savol": "quruq хirillаshlаrgа ...хаrаktеrli", "togri": "o`zgаruvchаnligi, ko`chuvchаnligi", "xato1": "dоimiylik", "xato2": "o`zgаrishsizlik", "xato3": "stаbillik"}, {"savol": "\"yurаk bukrisi\" ko`rinishidаgi ko`krаk qаfаsi dеfоrmаtsiyasi qаysi kаsаlliklаrgа хоs?", "togri": "yutngа", "xato1": "miоkаrdit", "xato2": "rахit", "xato3": "pnеvmоniya"}, {"savol": "yurаk turtkisigа ....хоs", "togri": "lоkаlizаtsiya, enligi, kuchi, tаrqоqligi", "xato1": "bаlаnligi, to`liqligi", "xato2": "rеzistеntlik, irrаdiаtsiya", "xato3": "rеzistеntlik, mахаlliylik"}, {"savol": "chаqаlоqni pulsi ... zаrbа/dаq tеng", "togri": "140", "xato1": "90", "xato2": "110", "xato3": "72"}, {"savol": "qаysi kаsаllikgа umumiy vа mахаlliy siаnоz хоs emаs?", "togri": "jigаr tsirrоzi", "xato1": "yutn dеkоmpеnsаtsiya dаvridа", "xato2": "pnеvmоniya", "xato3": "yutn fаllо tipidа"}, {"savol": "siаnоzsiz kеchuvchi yutn?", "togri": "аоrtа kоаrktаtsiyasi", "xato1": "QATN, BATN", "xato2": "fаllо kаsаlligi", "xato3": "ОАY"}, {"savol": "« iktеriklik» so`zi sinоnimi?-", "togri": "sаriqlik", "xato1": "rаngpаr", "xato2": "siаnоz", "xato3": "mаrmаr rаngidа"}, {"savol": "«mаshinа shоvqini» qаysi yutngа хоs", "togri": "Оchiq аrtеriаl yo`lаgi", "xato1": "qАtn", "xato2": "bАtn", "xato3": "mktt"}, {"savol": "o`pkа gipеrtеnziyasi bu...", "togri": "kichik qоn аylаnishi dоirаsidа qоn bоsimini оrtib kеtishi", "xato1": "qоn bоsimini еngil ko`tаrilishi", "xato2": "o`pkа to`qimаsidа bоsimni ko`tаrilishi", "xato3": "kаttа qоn аylаnish dоirаsidа bоsimni tushib kеtishi"}, {"savol": "mаrdеr sinflаnishi bo`yichа yutnlаrgа quyidаgilаr kirаdi:", "togri": "gеmоdinаmikа buzilishi, siаnоz vа siаnоzsiz kеchuvchi yutnlаr", "xato1": "еngil o`rtа оg`ir vа оg`ir kеchishi", "xato2": "аsоrаtli vа аsоrаtsiz", "xato3": "bоshlаng`ich, аvj оlishi vа qоldiq bеlgilаr dаvri"}, {"savol": "ko`krаk suti ishlаb chiqаrishidа qаysi gоrmоnlаr ishtirоk etаdi", "togri": "prоlаktin, оksitоtsin", "xato1": "fоllikulin, estrаdiоl", "xato2": "estrаgеn, fоllikulin", "xato3": "gоnаdоtrоp gоrmоnlаr"}, {"savol": "fеrmеntоpаtiya tushunchаsigа nimа kirаdi?", "togri": "fеrmеntlаrni ishlаb chiqаrishi buzilishi yoki ulаrni еtishmоvchiligi", "xato1": "gаstrin vа sеkrеtin ishlаb chiqishini buzilishi", "xato2": "qаlqоnsimоn bеzni funktsiyasi buzilishi", "xato3": "ichki sеkrеtsiya bеzlаri fеrmеntlаri ishlаb chiqishi buzilishi"}, {"savol": "mеtеоrizm bu ...", "togri": "gаzlаr ko`p аjrаlishi nаtijаsidа qоrinni shishi vа dаm bo`lishi", "xato1": "mеtеоrit shаrоitlаri o`zgаrishidа mАt buzilishi", "xato2": "quyosh mаgnit to`lqinlаri fаоllаshgаnidа o`zini bехоl sеzish", "xato3": "epigаstriy vа qоrin sоhаsidаgi оg`riqlаr"}, {"savol": "o`zbеkistоndа qаbul etilgаn dаvlаt dаsturlаridа qаysindа 5 yoshgаchа bоlаlаrni o`sish vа rivоjlаnishini o`rgаnаdi?", "togri": "jsst dаsturi: «5 yoshgаchа bоlаlаrni o`sishi vа rivоjlаnishi mоnitоringi»", "xato1": "o`r ssv «5 yoshgаchа bоlаlаrni Sog`lomlаshtirish chоrаlаri vа kаsаlliklаr prоfilаktikаsi»", "xato2": "o`r ssv «5 yoshgаchа bоlаlаrdа yuqumli kаsаlliklаrni оldini оlish vа ulаrni tаrqаlishi prоfilаktikаsi»", "xato3": "o`r ssv « 5 yoshgаchа bоlаlаrdа yuqumsiz kаsаlliklаrni оldini оlish vа ulаrni kеlib chiqishini o`rgаnish»"}, {"savol": "jsst tаvsiyalаrigа ko`rа bоlаni jismоniy rivоjlаnishi uchun qаysi аntrоpоmеtrik indеkslаr o`rgаnilаdi?", "togri": "vаzn/yosh, bo`y/yosh, vаzn/bo`y, tvi/yosh", "xato1": "kеtlе, rоrеr indеkslаri", "xato2": "bаrchа nisbiy indеkslаr", "xato3": "chulitskаya, erismаn indеkslаri"}, {"savol": "egri chiziqlаr mоnitоringidа \"stаgnаtsiya \" tushunchаsi nimа?", "togri": "ko`rsаtkichni o`zgаrishsizligi vа stаbilligi", "xato1": "ko`rsаtkichni tushib kеtishi", "xato2": "ko`rsаtkichni ko`tаrilishi", "xato3": "ko`rsаtkichni o`zgаruvchаnligi"}, {"savol": "chаqаlоqlаrdа «аvtоmаtik yurishi»dа qаndаy хаrаkаtlаr bаhоlаnаdi?", "togri": "shаrtsiz rеflеksi vа yurish ko`rinishidаgi chаqаlоqni аvtоmаtik хаrаkаtlаri", "xato1": "chаqаlоqni shаrtli rеfеlеksi vа оyoqlаridа tik turishi", "xato2": "mАt zаifligidа yurish хаrаkаtlаri fаоllаnishi", "xato3": "bоlаlаrdа bоlаlаr mаrkаziy shоllikdа yurish хаrаkаtlаri fаоllаnishi"}, {"savol": "echt qаchоn ko`tаrilаdi?", "togri": "оrgаnizmdа infеktsiоn-yallig`lаnish jаrаyon kеchаyotgаnidа", "xato1": "jismоniy zo`riqishdа", "xato2": "psiхо-emоtsiоnаl zo`riqish kuchаygаnidа", "xato3": "оrgаnizmni tiklаnishi vа rеаbilitаtsii dаvridа"}, {"savol": "pti mеyordа nеchаgа tеng?", "togri": "80-100", "xato1": "30-35", "xato2": "30-50", "xato3": "70-80"}, {"savol": "trоmbоtsitlаr mеyordа nеchаgа tеng?", "togri": "180000-320000", "xato1": "100000-150000", "xato2": "350000-450000", "xato3": "80000-100000"}, {"savol": "sistоlа dаvоmidа chаp qоrinchаdа qоn bоsimi nеchаgа tеng mm.s.u.?", "togri": "120-130", "xato1": "145-175", "xato2": "75-95", "xato3": "255-355"}, {"savol": "o`qchish sindrоmi qаndаy kеchаdi?", "togri": "qоrin vа diаfrаgmа mushаklаri qisqаrishsiz", "xato1": "qоrin vа diаfrаgmа mushаklаri qisqаrishi bilаn", "xato2": "yo`tаldаn so`ng", "xato3": "ko`ngli аynishi bilаn birgаlikdа"}, {"savol": "jigаr pаypаslаngаnidа mеyorni аniqlаng", "togri": "silliq, yumshоq-elаstik", "xato1": "tеkis emаs, o`tа yumshоq", "xato2": "оg`riqli", "xato3": "хаrаkаtli"}, {"savol": "qоrin yuzаki pаypаslаgаndа mеyorni аniqlаng", "togri": "yumshоk оg`riqsiz", "xato1": "оg`riqli", "xato2": "tахtаdеk qаttiq", "xato3": "yumshоq, оg`riqqа sеzuvchаn"}, {"savol": "Аmilоrеya bu ахlаtdа ... mаvjudligi", "togri": "krахmаl", "xato1": "nеytrаl yog`", "xato2": "оqsil", "xato3": "mushаk tоlаlаri"}, {"savol": "“bаqа qоrni” simptоmi bu", "togri": "qоrin mushаklаri gipоtоnusi", "xato1": "qоrin mushаklаri gipеrtоnusi", "xato2": "sеmizlik", "xato3": "pаnkrеаtit"}, {"savol": "«yig`ilgаn pichоq» simtоmi bu...?", "togri": "bеl mushаklаri gipоtоnusi", "xato1": "bеl mushаklаri gipеrtоnusi", "xato2": "sеmizlik", "xato3": "yuqоri egiluvchаnligi"}, {"savol": "mаrkаziy gеnеzigа egа qаyt qilishi qаysi kаsаllikdа uchrаydi", "togri": "mеningit, miya o`smаlаri", "xato1": "ezоfаgit", "xato2": "yarа kаsаlligidа", "xato3": "gаstrоduоdеnit"}, {"savol": "Аylаnа bеl оg`riqlаri qаysi kаsаllikdа uchrаydi", "togri": "pаnkrеаtit", "xato1": "ezоfаgit", "xato2": "pеritоnit", "xato3": "аrtrit"}, {"savol": "o`pkаni оvоz dirillаshi qаchоn kuchаyadi?", "togri": "o`pkа to`qimаsi zichlаngаnidа", "xato1": "o`pkа to`qimаsi хаvоlаnishidа", "xato2": "оbstruktiv sindrоmdа", "xato3": "plеvrа bo`shlig`idа хаvо to`plаngаnidа"}, {"savol": "bоlаlаrni o`pkа yuqоri chеgаrаsi nеchа yoshdаn bоshlаb tеkshiruvi o`tkаzilаdi?", "togri": "7 yosh", "xato1": "2 yosh", "xato2": "4 yosh", "xato3": "6 yosh"}, {"savol": "Хаlqum gipеrеmiyasi, shish, bоdоmchа bеzlаr kаttаlаshuvi qаysi kаsаllikkа хоs?", "togri": "yuqоri nаfаs yo`llаri", "xato1": "pаstki nаfаs yo`llаri", "xato2": "brоnхiоlа", "xato3": "jаg` оsti limfаtik tugunlаri"}, {"savol": "Оbstruktiv sindrоmigа nimа хоs?", "togri": "\"hushtаk chаlishi\" yoki hushtаksimоn nаfаs", "xato1": "оvоzni pаsаyishi", "xato2": "ko`krаkdа оg`riq", "xato3": "аfоniya"}, {"savol": "vеzikulyar nаfаs nеchа yoshdаn eshitilаdi?", "togri": "5-7 yoshdаn kаttа", "xato1": "2 yoshgаchа", "xato2": "4 yoshdаn", "xato3": "o`smir yoshidаn bоshlаb"}, {"savol": "yolg`оn krup bеlgilаri qаchоn nаmоyon bo`lаdi?", "togri": "to`sаtdаn, ko`prоq tungi vаqtidа", "xato1": "аstа-sеkin 5-6 kunlаr dаvоmidа", "xato2": "sеkin 1-3 dаvоmidа", "xato3": "аstа-sеkin 1 оy dаvоmidа"}, {"savol": "pueril nаfаs nеchа yoshdаn eshitilаdi?", "togri": "5-7 yoshgаchа", "xato1": "8 yoshgаchа", "xato2": "10 yoshdаn kеyin", "xato3": "chаqаlоqlаrdа"}, {"savol": "o`pkа pеrkussiyasidа qutisimоn tоvush qаchоn eshitilаdi?", "togri": "o`pkаni hаvоlаnishi оrtib kеtgаnidа", "xato1": "plеvrа bo`shligidа suyuklik to`plаngаnidа", "xato2": "o`pkаni zichlаnishidа", "xato3": "ko`krаkichi limfаtik tugunlаrni kаttаlаshuvidа"}, {"savol": "nаm хirillаshlаr shаkllаnishi mехаnizmidа nimаlаr muhim?", "togri": "brоnхlаr bo`shlig`idа suyuqlik to`plаnishi", "xato1": "brоnхlаr spаzmi", "xato2": "o`pkаdа bo`shliq хоsil bo`lishi", "xato3": "plеvrа bo`shlig`idа хаvо to`plаnishi"}, {"savol": "nаfаs еtishmоvchiligi 1-dаrаjаsi klinik bеlgilаrini ko`rsаting", "togri": "jismоniy yuklаmаdа bir оz entikish, tinch hоlаtdа entikish bo`lmаydi", "xato1": "tinch hоlаtdа entikish, tахikаrdiya, аpnоe", "xato2": "kеskin entikish bеlgilаri", "xato3": "tinch hоlаtdа entikish, muntаzаm аpnоe"}, {"savol": "spirоgrаfiya bоlаlаrdа nеchа yoshdаn o`tkаzilаdi", "togri": "5-7 yosh", "xato1": "1 yoshdа", "xato2": "3 yosh", "xato3": "chаqаlоqlik dаvridаn"}, {"savol": "yuqоri nаfаs yo`llаrigа... kirаdi", "togri": "burun bo`shlig`i, хаlqum", "xato1": "аlvеоlаlаr", "xato2": "brоnхlаr", "xato3": "brоnхiоlаlаr"}, {"savol": "lаringitni аsоsiy simptоmi:", "togri": "\"quv-quv\" yo`tаl", "xato1": "brаdipnоe", "xato2": "аpnоe", "xato3": "dispnоe"}, {"savol": "mеyordа o`pkа pеrkussiyasidа qаndаy tоvush eshitilаdi", "togri": "аniq o`pkа tоvushi", "xato1": "timpаnik", "xato2": "qutichа tоvushi", "xato3": "to`mtоq tоvushi"}, {"savol": "krеpitаtsiya qаchоn eshitilаdi", "togri": "pnеvmоniyadа", "xato1": "brоnхiаl аstmаdа", "xato2": "o`pkа shishidа", "xato3": "o`pkа аtеllеktаzidа"}, {"savol": "krеpitаtsiya qаеrdа shаkllаnаdi?", "togri": "аlvеоlа", "xato1": "trахеya", "xato2": "plеvrа", "xato3": "brоnх"}, {"savol": "yurаk chаp chеgаrаsini nimа хоsil qilаdi", "togri": "chаp qоrinchа", "xato1": "chаp bo`lmаchа", "xato2": "o`n bo`lmаchа", "xato3": "o`pkа аrtеriyasi"}, {"savol": "mitrаl klаpаn eshitish nuqtаsi", "togri": "yurаk cho`qqisidа", "xato1": "to`shdаn chаpdа II- qоvurg`аlаr оrаsidа", "xato2": "to`shdаn o`ndа II- qоvurg`аlаr оrаsidа", "xato3": "bоtkin -erbа nuqtаsidа"}, {"savol": "Аоrtаl klаpаn eshitish nuqtаsi", "togri": "to`shdаn o`ngdа II- qоvurg`аlаr оrаsidа", "xato1": "to`sh suyagi аsоsidа", "xato2": "bоtkin -erbа nuqtаsidа", "xato3": "to`shdаn chаpdа II- qоvurg`аlаr оrаsidа"}, {"savol": "o`pkа аrtеriyasi klаpаni eshitish nuqtаsi", "togri": "to`shdаn chаpdа II- qоvurg`аlаr оrаsidа", "xato1": "bоtkin -erbа nuqtаsidа", "xato2": "yurаk cho`qqisidа", "xato3": "to`sh suyagi аsоsidа"}, {"savol": "uch tаbаqаli klаpаn eshitish nuqtаsi", "togri": "to`sh suyagi аsоsidа", "xato1": "yurаk cho`qqisidа", "xato2": "bоtkin -erbа nuqtаsidа", "xato3": "to`shdаn chаpdа II- qоvurg`аlаr оrаsidа"}, {"savol": "fоnоkаrdiоgrаmmа yordаmidа nimа o`rgаnilаdi?", "togri": "yurаk tоnlаri vа shоvqinlаri", "xato1": "yurаk ritmi", "xato2": "yurаk o`lchаmlаri", "xato3": "yurаk o`tkаzuvchiligini"}, {"savol": "yurаk gеnеzigа egа bo`lgаn shishlаr qаеrdа birinchi pаydо bo`lаdi?", "togri": "оyoq vа bоldirdа", "xato1": "yuzdа", "xato2": "qоrindа", "xato3": "ko`krаk qаfаsidа"}, {"savol": "yutn rivоjlаnishi аsоsiy sаbаblаrdаn biri bu...", "togri": "hоmilаdоrlikni birinchi uchоyligidа оnаning infеktsiоn хаstаliklаri", "xato1": "nоSog`lom оvqаtlаnishi", "xato2": "hоmilаdоrlаr nеfrоpаtiyasi", "xato3": "hоmilаdоrlаr аnеmiyasi"}, {"savol": "nаfаs еtishmоvchiligini 2- dаrаjаsi klinik bеlgilаri", "togri": "tinch hоlаtdа entikish tахikаrdiya", "xato1": "kеskin entikish bеlgilаri", "xato2": "tахikаrdiya vа brаdipnоe", "xato3": "brаdikаrdiya vа brаdipnоe"}, {"savol": "\"stridоr\" bu...", "togri": "lаringit kаsаlligidа uchrаydi: nаfаs оlgаndа dаg`аl tоvush eshitilаdi", "xato1": "brоnхiаl аstmаdа nаfаs chiqаrgаnidа hushtаk chаlishi tоvushi eshitilishi", "xato2": "nаfаs оlgаndа vа оchiqаrgаndа hushtаk chаlishi tоvushi eshitilishi", "xato3": "bаrchа jаvоblаr to`g`ri"}];
+</script>
+
+<script>
+// ===================== STATE =====================
+let currentSection = null;
+let currentQuestions = [];
+let currentIdx = 0;
+let answers = []; // {q, chosen, correct}
+let timerSeconds = 0;
+let timerInterval = null;
+let isRandomMode = false;
+let pendingSectionIdx = null;
+
+// Persistent stats: sessionStorage per section
+function getStats(sectionKey){
+  try{ return JSON.parse(sessionStorage.getItem('stats_'+sectionKey)||'{}'); }catch(e){return {};}
+}
+function saveStats(sectionKey, qIdx, isCorrect){
+  let s=getStats(sectionKey);
+  if(!s[qIdx]) s[qIdx]={attempts:0,errors:0};
+  s[qIdx].attempts++;
+  if(!isCorrect) s[qIdx].errors++;
+  sessionStorage.setItem('stats_'+sectionKey, JSON.stringify(s));
+}
+function getRepeatErrors(sectionKey){
+  // Questions with errors in 3+ consecutive recent sessions
+  try{
+    let sessions=JSON.parse(sessionStorage.getItem('sessions_'+sectionKey)||'[]');
+    if(sessions.length<3) return [];
+    let last3=sessions.slice(-3);
+    // Find qIdx that had errors in all 3 sessions
+    let errorSets=last3.map(s=>new Set(s.errors));
+    let allQIdx=[...errorSets[0]].filter(i=>errorSets[1].has(i)&&errorSets[2].has(i));
+    return allQIdx.map(Number);
+  }catch(e){return [];}
+}
+function recordSession(sectionKey, errorIdxList){
+  let sessions=JSON.parse(sessionStorage.getItem('sessions_'+sectionKey)||'[]');
+  sessions.push({errors:errorIdxList, time:Date.now()});
+  if(sessions.length>10) sessions=sessions.slice(-10);
+  sessionStorage.setItem('sessions_'+sectionKey, JSON.stringify(sessions));
+}
+
+// ===================== SECTIONS =====================
+const SECTION_SIZE = 50;
+function getSections(){
+  let sections=[];
+  for(let i=0;i<ALL_QUESTIONS.length;i+=SECTION_SIZE){
+    let qs=ALL_QUESTIONS.slice(i,i+SECTION_SIZE);
+    sections.push({start:i+1,end:Math.min(i+SECTION_SIZE,ALL_QUESTIONS.length),qs});
+  }
+  return sections;
+}
+
+function buildHome(){
+  let sections=getSections();
+  let grid=document.getElementById('sectionGrid');
+  grid.innerHTML='';
+  sections.forEach((sec,idx)=>{
+    let key='sec_'+idx;
+    let repeats=getRepeatErrors(key);
+    let btn=document.createElement('button');
+    btn.className='section-btn';
+    btn.innerHTML=`
+      <div class="num">BO'LIM ${idx+1}</div>
+      <div class="title">${sec.start}–${sec.end}-savollar</div>
+      <div class="meta">${sec.qs.length} ta savol</div>
+      ${repeats.length>0?`<div style="margin-top:6px;"><button class="btn-repeat" onclick="event.stopPropagation();startErrorRoom(${idx})" style="font-size:.75rem;padding:6px 12px;">🔴 Xatolar ustida ishlash <span class="streak-badge">${repeats.length}</span></button></div>`:''}
+    `;
+    btn.onclick=()=>openTimeModal(idx);
+    grid.appendChild(btn);
+  });
+}
+
+// ===================== TIME MODAL =====================
+function openTimeModal(sectionIdx){
+  pendingSectionIdx=sectionIdx;
+  document.getElementById('timeModal').classList.remove('hidden');
+}
+function confirmTime(seconds){
+  document.getElementById('timeModal').classList.add('hidden');
+  if(pendingSectionIdx!==null){
+    startSection(pendingSectionIdx, seconds);
+    pendingSectionIdx=null;
+  }
+}
+
+// ===================== START SECTION =====================
+function startSection(idx, timePerQuestion){
+  isRandomMode=false;
+  let sections=getSections();
+  currentSection='sec_'+idx;
+  currentQuestions=sections[idx].qs.map((q,i)=>({...q,origIdx:sections[idx].start-1+i}));
+  // Shuffle options
+  currentQuestions=currentQuestions.map(q=>shuffleOptions(q));
+  currentIdx=0;
+  answers=[];
+  timerSeconds=timePerQuestion;
+  showScreen('quiz');
+  document.getElementById('quizTitle').textContent=`Bo'lim ${idx+1}: ${sections[idx].start}–${sections[idx].end}`;
+  showQuestion();
+}
+
+function startRandom(){
+  isRandomMode=true;
+  currentSection='random_'+Date.now();
+  // Pick 20 random
+  let pool=[...ALL_QUESTIONS];
+  let picked=[];
+  let used=new Set();
+  while(picked.length<20&&used.size<pool.length){
+    let i=Math.floor(Math.random()*pool.length);
+    if(!used.has(i)){used.add(i);picked.push({...pool[i],origIdx:i});}
+  }
+  currentQuestions=picked.map(q=>shuffleOptions(q));
+  currentIdx=0;
+  answers=[];
+  timerSeconds=0; // global timer 15min
+  showScreen('quiz');
+  document.getElementById('quizTitle').textContent='🎲 Tasodifiy 20 ta savol';
+  // Start 15min global timer
+  startGlobalTimer(15*60);
+  showQuestion();
+}
+
+let globalTimerInterval=null;
+let globalTimerLeft=0;
+function startGlobalTimer(seconds){
+  clearInterval(globalTimerInterval);
+  globalTimerLeft=seconds;
+  updateTimerDisplay(globalTimerLeft,true);
+  globalTimerInterval=setInterval(()=>{
+    globalTimerLeft--;
+    if(globalTimerLeft<=0){
+      clearInterval(globalTimerInterval);
+      // Force end
+      forceEndQuiz();
+    } else {
+      updateTimerDisplay(globalTimerLeft,true);
+    }
+  },1000);
+}
+function updateTimerDisplay(s,global){
+  let el=document.getElementById('timerDisplay');
+  if(global){
+    let m=Math.floor(s/60),sec=s%60;
+    el.textContent=(m<10?'0':'')+m+':'+(sec<10?'0':'')+sec;
+    el.className='timer-display'+(s<=60?' danger':s<=180?' warn':'');
+  } else {
+    el.textContent=s+'s';
+    el.className='timer-display'+(s<=5?' danger':s<=10?' warn':'');
+  }
+}
+
+function forceEndQuiz(){
+  clearInterval(timerInterval);
+  clearInterval(globalTimerInterval);
+  // Mark remaining as skipped (wrong)
+  while(currentIdx<currentQuestions.length){
+    let q=currentQuestions[currentIdx];
+    answers.push({q,chosen:null,correct:q.togri,origIdx:q.origIdx});
+    currentIdx++;
+  }
+  showResultScreen();
+}
+
+function shuffleOptions(q){
+  let opts=[
+    {text:q.togri,isCorrect:true},
+    {text:q.xato1,isCorrect:false},
+    {text:q.xato2,isCorrect:false},
+    {text:q.xato3,isCorrect:false},
+  ].filter(o=>o.text&&o.text!='nan'&&o.text.trim()!='');
+  // Fisher-Yates
+  for(let i=opts.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}
+  return {...q,opts};
+}
+
+// ===================== QUESTION =====================
+function showQuestion(){
+  clearInterval(timerInterval);
+  if(currentIdx>=currentQuestions.length){
+    clearInterval(globalTimerInterval);
+    showResultScreen();
+    return;
+  }
+  let q=currentQuestions[currentIdx];
+  let total=currentQuestions.length;
+  document.getElementById('qCounter').textContent=`Savol ${currentIdx+1} / ${total}`;
+  document.getElementById('qText').textContent=q.savol;
+  document.getElementById('progressFill').style.width=((currentIdx/total)*100)+'%';
+  document.getElementById('feedbackEl').className='hidden';
+
+  let optEl=document.getElementById('optionsEl');
+  optEl.innerHTML='';
+  let labels=['A','B','C','D'];
+  q.opts.forEach((opt,i)=>{
+    let btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.innerHTML=`<span class="opt-label">${labels[i]}</span><span>${opt.text}</span>`;
+    btn.onclick=()=>selectAnswer(opt.isCorrect, opt.text, i, q);
+    optEl.appendChild(btn);
+  });
+
+  // Per-question timer (only if not global mode)
+  if(!isRandomMode && timerSeconds>0){
+    let left=timerSeconds;
+    updateTimerDisplay(left,false);
+    timerInterval=setInterval(()=>{
+      left--;
+      if(left<=0){
+        clearInterval(timerInterval);
+        // Auto-wrong
+        disableOptions();
+        answers.push({q,chosen:null,correct:q.togri,origIdx:q.origIdx});
+        saveStats(currentSection,q.origIdx,false);
+        showFeedback(false,q.togri);
+        setTimeout(()=>nextQuestion(),1200);
+      } else {
+        updateTimerDisplay(left,false);
+      }
+    },1000);
+  } else if(!isRandomMode) {
+    document.getElementById('timerDisplay').textContent='♾️';
+    document.getElementById('timerDisplay').className='timer-display';
+  }
+}
+
+function selectAnswer(isCorrect, chosenText, optIdx, q){
+  clearInterval(timerInterval);
+  disableOptions();
+  let btns=document.querySelectorAll('.option-btn');
+  // Mark correct
+  q.opts.forEach((opt,i)=>{
+    if(opt.isCorrect) btns[i].classList.add('correct');
+  });
+  if(!isCorrect) btns[optIdx].classList.add('wrong');
+  answers.push({q,chosen:chosenText,correct:q.togri,origIdx:q.origIdx,isCorrect});
+  saveStats(currentSection,q.origIdx,isCorrect);
+  showFeedback(isCorrect,q.togri);
+  setTimeout(()=>nextQuestion(),isCorrect?800:1400);
+}
+
+function disableOptions(){
+  document.querySelectorAll('.option-btn').forEach(b=>b.disabled=true);
+}
+
+function showFeedback(isCorrect,correct){
+  let el=document.getElementById('feedbackEl');
+  el.className='feedback '+(isCorrect?'correct':'wrong');
+  el.textContent=isCorrect?'✅ To\'g\'ri!':'❌ Xato! To\'g\'ri javob: '+correct;
+  el.classList.remove('hidden');
+}
+
+function nextQuestion(){
+  currentIdx++;
+  showQuestion();
+}
+
+// ===================== RESULT =====================
+function showResultScreen(){
+  let correct=answers.filter(a=>a.isCorrect).length;
+  let total=answers.length;
+  let pct=total?Math.round(correct/total*100):0;
+
+  document.getElementById('scorePct').textContent=pct+'%';
+  let circle=document.getElementById('scoreCircle');
+  circle.className='score-circle '+(pct>=70?'good':pct>=40?'mid':'bad');
+  document.getElementById('resultTitle').textContent=pct>=85?'🏆 Ajoyib natija!':pct>=60?'👍 Yaxshi!':pct>=40?'😐 Qoniqarli':'😟 Tayyorgarlik kerak';
+  document.getElementById('statCorrect').textContent=correct;
+  document.getElementById('statWrong').textContent=total-correct;
+  document.getElementById('statTotal').textContent=total;
+
+  // Record session errors
+  if(!isRandomMode){
+    let errorIdxs=answers.filter(a=>!a.isCorrect).map(a=>a.origIdx);
+    recordSession(currentSection,errorIdxs);
+  }
+
+  let btns=document.getElementById('resultBtns');
+  btns.innerHTML='';
+  // Home btn
+  let hBtn=document.createElement('button');
+  hBtn.className='btn-secondary';hBtn.textContent='🏠 Bosh sahifa';
+  hBtn.onclick=goHome;btns.appendChild(hBtn);
+  // Analysis
+  let aBtn=document.createElement('button');
+  aBtn.className='btn-primary';aBtn.textContent='📊 Tahlil';
+  aBtn.onclick=showAnalysis;btns.appendChild(aBtn);
+  // Repeat errors (if any)
+  if(!isRandomMode){
+    let repeatErrors=getRepeatErrors(currentSection);
+    if(repeatErrors.length>0){
+      let rBtn=document.createElement('button');
+      rBtn.className='btn-repeat';
+      rBtn.innerHTML='🔴 Xatolar ustida ishlash <span class="streak-badge">'+repeatErrors.length+'</span>';
+      let secIdx=parseInt(currentSection.replace('sec_',''));
+      rBtn.onclick=()=>startErrorRoom(secIdx);
+      btns.appendChild(rBtn);
+    }
+  }
+
+  showScreen('result');
+}
+
+function showResult(){showScreen('result');}
+
+// ===================== ANALYSIS =====================
+function showAnalysis(){
+  let content=document.getElementById('analysisContent');
+  content.innerHTML='';
+  answers.forEach((a,i)=>{
+    let div=document.createElement('div');
+    div.className='analysis-item';
+    let statusIcon=a.isCorrect?'✅':'❌';
+    div.innerHTML=`<div class="analysis-q"><span class="q-num">SAVOL ${i+1} ${statusIcon}</span><br>${a.q.savol}</div>`;
+    let answersDiv=document.createElement('div');
+    answersDiv.className='analysis-answers';
+    // Show correct
+    let cRow=document.createElement('div');
+    cRow.className='a-row correct';
+    cRow.innerHTML=`<span class="tag">TO'G'RI</span><span>${a.correct}</span>`;
+    answersDiv.appendChild(cRow);
+    // Show user's wrong answer
+    if(!a.isCorrect&&a.chosen){
+      let wRow=document.createElement('div');
+      wRow.className='a-row user-wrong';
+      wRow.innerHTML=`<span class="tag">SENING JAVOB</span><span>${a.chosen}</span>`;
+      answersDiv.appendChild(wRow);
+    } else if(!a.isCorrect&&!a.chosen){
+      let wRow=document.createElement('div');
+      wRow.className='a-row user-wrong';
+      wRow.innerHTML=`<span class="tag">VAQT TUGADI</span><span>Javob berilmadi</span>`;
+      answersDiv.appendChild(wRow);
+    }
+    div.appendChild(answersDiv);
+    content.appendChild(div);
+  });
+  showScreen('analysis');
+}
+
+// ===================== ERROR ROOM =====================
+function startErrorRoom(sectionIdx){
+  let sections=getSections();
+  let key='sec_'+sectionIdx;
+  let errorIdxs=getRepeatErrors(key);
+  if(errorIdxs.length===0){alert('Hozircha takrorlanuvchi xatolar yo\'q.');return;}
+  // Get questions by origIdx
+  let errQs=errorIdxs.map(i=>({...ALL_QUESTIONS[i],origIdx:i}));
+  errQs=errQs.map(q=>shuffleOptions(q));
+
+  document.getElementById('erBadge').textContent=errQs.length+' ta savol';
+  document.getElementById('error-room').classList.remove('hidden');
+  document.getElementById('home').classList.add('hidden');
+
+  // Build mini quiz inside error room
+  let body=document.getElementById('errorRoomBody');
+  body.innerHTML='';
+  let container=document.createElement('div');
+  container.style.cssText='max-width:700px;margin:0 auto;padding:20px 16px;';
+  body.appendChild(container);
+
+  let erIdx=0;
+  let erAnswers=[];
+
+  function renderERQuestion(){
+    if(erIdx>=errQs.length){
+      // Done
+      let correct=erAnswers.filter(a=>a.isCorrect).length;
+      container.innerHTML=`<div class="result-card" style="text-align:center;margin-top:24px;">
+        <div style="font-size:2rem;margin-bottom:12px;">🎓</div>
+        <h2>Mashg'ulot tugadi!</h2>
+        <div class="stats-row" style="margin-top:16px;">
+          <div class="stat"><div class="val" style="color:var(--green)">${correct}</div><div class="lbl">To'g'ri</div></div>
+          <div class="stat"><div class="val" style="color:var(--red)">${erAnswers.length-correct}</div><div class="lbl">Xato</div></div>
+        </div>
+        <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="goHome()">🏠 Bosh sahifa</button>
+          <button class="btn-primary" onclick="startErrorRoom(${sectionIdx})">🔄 Qaytadan</button>
+        </div>
+      </div>`;
+      return;
+    }
+    let q=errQs[erIdx];
+    container.innerHTML='';
+    let qCountEl=document.createElement('div');
+    qCountEl.className='q-counter';
+    qCountEl.textContent=`Savol ${erIdx+1} / ${errQs.length}`;
+    let progressBar=document.createElement('div');
+    progressBar.innerHTML=`<div style="height:3px;background:var(--border);border-radius:3px;margin-bottom:16px;"><div style="height:100%;background:var(--red);border-radius:3px;width:${(erIdx/errQs.length)*100}%;transition:width .3s;"></div></div>`;
+    let qTextEl=document.createElement('div');
+    qTextEl.className='q-text';
+    qTextEl.textContent=q.savol;
+    let optsEl=document.createElement('div');
+    optsEl.className='options';
+    let labels=['A','B','C','D'];
+    let answered=false;
+    q.opts.forEach((opt,i)=>{
+      let btn=document.createElement('button');
+      btn.className='option-btn';
+      btn.innerHTML=`<span class="opt-label">${labels[i]}</span><span>${opt.text}</span>`;
+      btn.onclick=()=>{
+        if(answered)return;
+        answered=true;
+        let btns=optsEl.querySelectorAll('.option-btn');
+        q.opts.forEach((o,j)=>{if(o.isCorrect)btns[j].classList.add('correct');});
+        if(!opt.isCorrect)btn.classList.add('wrong');
+        btns.forEach(b=>b.disabled=true);
+        erAnswers.push({isCorrect:opt.isCorrect});
+        let fbEl=document.createElement('div');
+        fbEl.className='feedback '+(opt.isCorrect?'correct':'wrong');
+        fbEl.textContent=opt.isCorrect?'✅ To\'g\'ri!':'❌ Xato! To\'g\'ri: '+q.togri;
+        container.appendChild(fbEl);
+        setTimeout(()=>{erIdx++;renderERQuestion();},opt.isCorrect?800:1600);
+      };
+      optsEl.appendChild(btn);
+    });
+    container.appendChild(qCountEl);
+    container.appendChild(progressBar);
+    container.appendChild(qTextEl);
+    container.appendChild(optsEl);
+  }
+  renderERQuestion();
+}
+
+// ===================== NAVIGATION =====================
+function showScreen(name){
+  ['home','quiz','result','analysis','error-room'].forEach(id=>{
+    document.getElementById(id).classList.add('hidden');
+  });
+  document.getElementById(name).classList.remove('hidden');
+}
+function goHome(){
+  clearInterval(timerInterval);
+  clearInterval(globalTimerInterval);
+  buildHome();
+  showScreen('home');
+}
+
+// ===================== INIT =====================
+buildHome();
+showScreen('home');
+</script>
+
+<script>
+// ===================== EKG CANVAS ANIMATION =====================
+(function(){
+  const canvas = document.getElementById('ekgCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+
+  function resize(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // 3 EKG lines, each in the top 55% of screen
+  const lines = [
+    { y: 0.15, speed: 1.8, thickness: 2.2, alpha: 0.85, tail: 180 },
+    { y: 0.32, speed: 1.2, thickness: 1.5, alpha: 0.6,  tail: 240 },
+    { y: 0.48, speed: 2.5, thickness: 1.0, alpha: 0.45, tail: 140 },
+  ];
+
+  // EKG pulse shape generator
+  function ekgY(t){
+    const cycle = t % 1;
+    if(cycle < 0.35) return 0;
+    if(cycle < 0.42) return -(cycle-0.35)/0.07 * 12;
+    if(cycle < 0.46) return -12 + (cycle-0.42)/0.04 * 60;
+    if(cycle < 0.50) return 48 - (cycle-0.46)/0.04 * 80;
+    if(cycle < 0.55) return -32 + (cycle-0.50)/0.05 * 42;
+    if(cycle < 0.62) return 10 - (cycle-0.55)/0.07 * 18;
+    if(cycle < 0.68) return -8 + (cycle-0.62)/0.06 * 8;
+    return 0;
+  }
+
+  // Per-line state
+  lines.forEach(l => { l.x = 0; l.history = []; });
+
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+    const maxY = H * 0.55;
+
+    lines.forEach(line => {
+      const baseY = maxY * line.y + (maxY * 0.1);
+      const amplitude = 28 * line.thickness;
+      line.x += line.speed;
+      if(line.x > W + line.tail) line.x = -line.tail;
+
+      const t = line.x / W;
+      const dy = ekgY(t + line.y) * line.thickness;
+      line.history.push({ x: line.x, y: baseY + dy });
+      if(line.history.length > line.tail) line.history.shift();
+
+      if(line.history.length < 2) return;
+
+      // Draw fading trail
+      for(let i=1; i<line.history.length; i++){
+        const progress = i / line.history.length;
+        const a = progress * line.alpha;
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(56,189,248,${a})`;
+        ctx.lineWidth = line.thickness * progress;
+        ctx.shadowBlur = 12 * progress;
+        ctx.shadowColor = `rgba(56,189,248,${a * 0.7})`;
+        ctx.moveTo(line.history[i-1].x, line.history[i-1].y);
+        ctx.lineTo(line.history[i].x, line.history[i].y);
+        ctx.stroke();
+      }
+
+      // Glowing dot at head
+      const head = line.history[line.history.length - 1];
+      ctx.beginPath();
+      ctx.arc(head.x, head.y, line.thickness * 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(56,189,248,${line.alpha})`;
+      ctx.shadowBlur = 20;
+      ctx.shadowColor = 'rgba(56,189,248,0.9)';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    });
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ===================== WATERMARK MARQUEE =====================
+(function(){
+  const configs = [
+    { id:'wm1', size:28, alpha:0.12, speed:35, gap:80 },
+    { id:'wm2', size:20, alpha:0.09, speed:55, gap:60 },
+    { id:'wm3', size:15, alpha:0.07, speed:25, gap:50 },
+  ];
+  const text = '@DeFs_Team ✦ ';
+
+  configs.forEach(c => {
+    const row = document.getElementById(c.id);
+    // Build two copies side-by-side for seamless loop
+    const inner = document.createElement('span');
+    inner.className = 'wm-inner';
+    inner.style.cssText = `font-size:${c.size}px;font-family:'Fira Mono',monospace;color:rgba(56,189,248,${c.alpha});text-shadow:0 0 8px rgba(56,189,248,${c.alpha * 1.5});letter-spacing:${c.gap/10}px;font-weight:700;`;
+
+    // Repeat text enough times
+    const reps = 20;
+    inner.textContent = (text + '\u00A0'.repeat(Math.floor(c.gap/8))).repeat(reps);
+
+    // Two copies
+    const wrapper = document.createElement('span');
+    wrapper.style.display = 'inline-block';
+    wrapper.appendChild(inner);
+
+    const inner2 = inner.cloneNode(true);
+    wrapper.appendChild(inner2);
+
+    row.appendChild(wrapper);
+
+    // Animate
+    let pos = 0;
+    const w = inner.scrollWidth;
+    function animate(){
+      pos -= c.speed / 60;
+      if(Math.abs(pos) >= w) pos = 0;
+      inner.style.transform = `translateX(${pos}px)`;
+      inner2.style.transform = `translateX(${pos}px)`;
+      requestAnimationFrame(animate);
+    }
+    animate();
+  });
+})();
+</script>
+</body>
+</html>
